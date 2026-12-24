@@ -1,0 +1,5 @@
+# Central design, payroll-tax financing.
+extends: default.yaml
+name: fin_payroll
+policy:
+  financing: {employer_payroll: 0.70, employee_payroll: 0.30, income_surtax: 0.0, high_income: 0.0, deficit: 0.0}

@@ -1,0 +1,20 @@
+# Medicare for All Act of 2019 (H.R.1384, Jayapal). Stylized mapping.
+# - 2-yr phase-in: yr1 55+ and <19, yr2 everyone (sec. 106)
+# - institutional providers paid lump-sum global operating budgets from historical costs (sec. 611-614);
+#   professionals fee-for-service at Medicare-based rates (sec. 616)
+# - LTC incl. institutional covered (sec. 204); no cost-sharing
+# - 1% of the budget for displaced workers for 5 years (sec. 901); financing not specified -> default mix
+extends: default.yaml
+name: jayapal_global_budget
+policy:
+  payment_model: global_budget
+  global_budget_markup: 0.02
+  global_budget_growth_gap: 0.0
+  physician_rate: 1.00
+  ltc: true
+  ltc_institutional: true
+  cost_sharing: 0.0
+  phase_in_years: 2
+  phase_in_mode: age_stepdown
+  worker_assistance_share: 0.01
+  worker_assistance_years: 5

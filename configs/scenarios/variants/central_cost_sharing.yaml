@@ -1,0 +1,5 @@
+# Central design with Medicare-like cost-sharing (12% effective coinsurance).
+extends: default.yaml
+name: central_cost_sharing
+policy:
+  cost_sharing: 0.12

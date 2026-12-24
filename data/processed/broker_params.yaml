@@ -1,0 +1,30 @@
+# Replaces the unsourced 25% placeholder for NAICS 524210 (insurance agencies and brokerages).
+# Derivation: docs/broker_share_notes.md. Raw Census and PERI files are not included.
+health_share_524210:
+  value: 0.124
+  low: 0.10
+  high: 0.19
+  unit: share of NAICS 524210 revenue (commissions and fees)
+  source: "2022 Economic Census NAPCS industry-by-product table EC2200NAPCSINDPRD, NAPCS 7005560006 'Health and medical insurance brokerage and agency services' = $24.07B of $194.29B (12.4%). 2017 equivalent: 14.1% ($19.36B of $137.75B)."
+  note: "Revenue share, not employment share. Low = some health-line revenue (dental/vision/supplemental, Medigap-type products) may survive a single-payer bill. High = adds all of 'Life and accident' lines (6.7% in 2022), whose accident/disability/group-voluntary part is unseparated. The 2022 'Other insurance' line jumped to 16.8% (from 6.5% in 2017) and may hide some health/benefits revenue (not added)."
+medicare_products_share_524210:
+  value: null
+  low: null
+  high: null
+  unit: share of NAICS 524210 revenue
+  source: "Census NAPCS has no Medicare Advantage / Medigap / Part D split; all fall under 'Health and medical' (7005560006)."
+  note: "Indicative only, not Census: Brown/JAMA Intern Med (May 2026, FOIA data) puts total broker payments on Medicare Advantage at about $10B/yr in 2022, roughly 5% of 2022 524210 revenue and about 40% of the health line. This includes payments to field marketing organizations and call centers possibly outside 524210, and excludes Medigap/Part D. Medicare is already inside health_share_524210; do not add it."
+job_loss_per_commission_share:
+  value: 0.8
+  low: 0.5
+  high: 1.1
+  unit: "fraction of 524210 jobs lost per fraction of 524210 revenue lost (jobs lost share = value x health revenue share lost)"
+  source: "Judgment parameter built from Census 2017/2022 (health line in 47% of establishments in 2017, 43% in 2022; payroll/revenue 34-35%) and PERI 2018 comparison. No direct empirical estimate exists."
+  note: "Central implies 0.8 x 0.124 = about 10% of 524210 jobs (about 100k of 1.0M). Range 0.5 x 0.10 = 5% to 1.1 x 0.19 = 21%. Below 1 because multi-line agencies can redeploy producers and CSRs to other lines and fixed costs/owners are not cut proportionally; near/above 1 because health is service-intensive per commission dollar and health specialists/benefits brokers close outright."
+peri_broker_assumption:
+  value: 0.40
+  low: 0.40
+  high: 0.40
+  unit: "share of NAICS 524210 jobs treated as health-related and fully displaced"
+  source: "Pollin et al. (2018), Economic Analysis of Medicare for All, PERI UMass Amherst, Appendix 6, Tables A6.2-A6.3 (https://peri.umass.edu/images/publication/Medicare-For-All-12-5-18.pdf)"
+  note: "40% = direct health carrier employment / all direct insurance carrier employment (QCEW 2017: 366,609 / 911,183), applied to 803,609 agency jobs = 321,444. Same 40% applied to TPA, other related, claims adjusting, reinsurers. Total 834,322 health-insurance-related jobs; minus 87,400 choosing retirement = 746,600 displaced (100% of the rest). A carrier-employment proxy, not agency data, and assumes 100% job loss. The separate 936,000 figure is provider-site admin staff (1.06M redundant minus 122k retirees) and excludes brokers."

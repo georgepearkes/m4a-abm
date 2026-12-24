@@ -1,0 +1,64 @@
+﻿Setting,Type,Side,Value,"Provider jobs 2036, %","Clinical jobs 2036, %",Hospital closures,"Health spending 2036, %","Real GDP 2036, %","Federal deficit 2036, % GDP"
+Central case,,,,-2.84293,-1.55937,401,-6.4908,-1.8451,2.01552
+Hospital rate (x Medicare),Policy,low,1,-3.61629,-2.36669,636,-9.47772,-1.8665,1.58982
+Hospital rate (x Medicare),Policy,high,1.3,-1.6816,-0.347049,270,-1.92294,-2.04847,2.53857
+Physician rate (x Medicare),Policy,low,0.9,-3.27062,-2.00585,401,-8.64627,-1.84989,1.73601
+Physician rate (x Medicare),Policy,high,1.2,-1.41473,-0.068456,401,-1.95911,-1.87143,2.65306
+Drug price cut,Policy,low,0.1,-2.8447,-1.56123,401,-5.00767,-1.85562,2.17025
+Drug price cut,Policy,high,0.4,-2.84089,-1.55725,401,-8.00644,-1.84434,1.86241
+Billing-admin cut,Policy,low,0.2,-2.70004,-1.96503,419,-6.90668,-1.976,1.96309
+Billing-admin cut,Policy,high,0.65,-3.54239,-0.923836,387,-5.90954,-1.58391,2.06296
+Single-payer admin cost,Policy,low,0.015,-2.84293,-1.55937,401,-8.23882,-1.83789,1.86741
+Single-payer admin cost,Policy,high,0.06,-2.84293,-1.55937,401,-5.09239,-1.84999,2.13482
+Cost-sharing,Policy,low,0,-2.84293,-1.55937,401,-6.4908,-1.8451,2.01552
+Cost-sharing,Policy,high,0.12,-3.88856,-2.65092,407,-8.33786,-1.42626,1.46005
+Phase-in years,Policy,low,2,-2.95995,-1.68148,486,-6.5779,-1.83853,2.1299
+Phase-in years,Policy,high,6,-2.84612,-1.56274,396,-6.48792,-1.87111,1.94235
+LTC benefit,Policy,low,False,-3.82863,-2.68601,401,-8.29684,-1.63058,2.01185
+LTC benefit,Policy,high,True,-2.84293,-1.55937,401,-6.4908,-1.8451,2.01552
+Hospital payment,Policy,low,FFS,-2.84293,-1.55937,401,-6.4908,-1.8451,2.01552
+Hospital payment,Policy,high,global budget,-2.00091,-0.680383,3,-5.66746,-2.06907,1.89522
+Transition fund,Policy,low,none,-2.84293,-1.55937,401,-6.4908,-1.8451,2.01552
+Transition fund,Policy,high,$25bn/yr x10,-3.1859,-1.9174,0,-6.6087,-1.90883,1.97542
+Financing,Policy,low,progressive taxes,-2.84293,-1.55937,401,-6.4908,-1.67057,0.0946632
+Financing,Policy,high,deficit-financed,-2.84293,-1.55937,401,-6.4908,0.254037,7.98879
+Demand response to coverage,Behavior,low,0.5,-3.3027,-2.03934,405,-7.44591,-1.84191,2.14722
+Demand response to coverage,Behavior,high,1.5,-2.51022,-1.21205,418,-6.18803,-1.94649,1.72379
+Hospital supply elasticity,Behavior,low,0,-2.76634,-1.47942,404,-6.36617,-1.82791,2.04416
+Hospital supply elasticity,Behavior,high,0.5,-3.02695,-1.75148,405,-6.74519,-1.87875,1.9539
+Physician supply elasticity,Behavior,low,0.2,-2.83949,-1.55579,401,-6.48571,-1.8484,2.02492
+Physician supply elasticity,Behavior,high,0.7,-2.83672,-1.5529,401,-6.48833,-1.84162,2.00807
+Hospital gap closing,Behavior,low,0,-2.96958,-1.69158,403,-6.6624,-1.86791,1.97457
+Hospital gap closing,Behavior,high,0.4,-2.66538,-1.37403,408,-6.2514,-1.81114,2.06952
+Wait elasticity,Behavior,low,0.25,-2.74237,-1.4544,401,-6.40243,-1.83568,2.03746
+Wait elasticity,Behavior,high,1,-2.97521,-1.69747,401,-6.60937,-1.8565,1.98518
+Clinical labor supply elasticity,Behavior,low,0.1,-2.94469,-1.66561,401,-6.51222,-1.83971,2.00595
+Clinical labor supply elasticity,Behavior,high,0.6,-2.71227,-1.42298,401,-6.46541,-1.85155,2.02722
+Rent-sharing elasticity,Behavior,low,0.05,-2.88146,-1.5996,401,-6.47994,-1.839,2.01547
+Rent-sharing elasticity,Behavior,high,0.15,-2.80329,-1.518,402,-6.50172,-1.85086,2.01532
+Wage adjustment speed,Behavior,low,0.15,-2.86285,-1.58017,401,-6.48998,-1.84297,2.01377
+Wage adjustment speed,Behavior,high,0.4,-2.83475,-1.55084,403,-6.49454,-1.84673,2.01622
+Cost adjustment speed,Behavior,low,0.25,-2.70237,-1.41264,435,-6.50665,-1.86432,2.03473
+Cost adjustment speed,Behavior,high,1,-3.06795,-1.79427,395,-6.70699,-1.86104,1.95386
+Labor share of cost cuts,Behavior,low,0.4,-2.10213,-0.786045,404,-6.18728,-1.83445,2.10085
+Labor share of cost cuts,Behavior,high,0.75,-3.02179,-1.74609,402,-6.6474,-1.86101,1.97631
+Staffing-intensity cap,Behavior,low,0.05,-2.45496,-1.15437,443,-7.95337,-2.15559,1.70363
+Staffing-intensity cap,Behavior,high,0.12,-2.87167,-1.58938,401,-5.8949,-1.70559,2.13245
+Closure margin,Behavior,low,-0.12,-2.90839,-1.62771,317,-6.52776,-1.85047,2.00927
+Closure margin,Behavior,high,-0.05,-2.80477,-1.51954,493,-6.51287,-1.85002,2.00933
+Premium pass-through to wages,Behavior,low,0.6,-2.84293,-1.55937,401,-6.4908,-2.06973,2.11319
+Premium pass-through to wages,Behavior,high,1,-2.84293,-1.55937,401,-6.4908,-1.62047,1.91888
+Re-employment rate,Behavior,low,0.06,-2.84293,-1.55937,401,-6.4908,-1.86316,2.00995
+Re-employment rate,Behavior,high,0.2,-2.84293,-1.55937,401,-6.4908,-1.84574,2.01965
+Insurer staff absorbed by SP,Behavior,low,0.1,-2.84293,-1.55937,401,-6.4908,-1.84457,2.01527
+Insurer staff absorbed by SP,Behavior,high,0.4,-2.84293,-1.55937,401,-6.4908,-1.84531,2.01576
+Labor supply: substitution,Behavior,low,0.1,-2.84293,-1.55937,401,-6.4908,-0.64245,1.43391
+Labor supply: substitution,Behavior,high,0.4,-2.84293,-1.55937,401,-6.4908,-2.76481,2.51575
+Labor supply: income,Behavior,low,-0.1,-2.84293,-1.55937,401,-6.4908,-2.35277,2.27114
+Labor supply: income,Behavior,high,0,-2.84293,-1.55937,401,-6.4908,-1.33744,1.77217
+Demand multiplier,Behavior,low,0.5,-2.84293,-1.55937,401,-6.4908,-1.44227,1.9991
+Demand multiplier,Behavior,high,1.5,-2.84293,-1.55937,401,-6.4908,-2.44987,1.99085
+Rate sensitivity of demand,Behavior,low,0.08,-2.84293,-1.55937,401,-6.4908,-1.72939,1.99433
+Rate sensitivity of demand,Behavior,high,0.18,-2.84293,-1.55937,401,-6.4908,-2.00405,2.04381
+Okun coefficient,Behavior,low,0.4,-2.84293,-1.55937,401,-6.4908,-1.84534,2.0155
+Okun coefficient,Behavior,high,0.6,-2.84293,-1.55937,401,-6.4908,-1.84487,2.01555

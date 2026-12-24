@@ -1,0 +1,72 @@
+﻿Side,Group,Stream,"Baseline, $bn","Policy, $bn","Change, $bn"
+Who pays,Existing sources,Households out-of-pocket,721.474,168.778,-552.696
+Who pays,Existing sources,Households employer-plan premiums,487.814,14.4394,-473.374
+Who pays,Existing sources,Households individual-market premiums,112.505,3.75818,-108.747
+Who pays,Existing sources,Households Medicare premiums,207.342,1.35489,-205.987
+Who pays,Existing sources,Households supplemental premiums,0,10.5221,10.5221
+Who pays,Existing sources,Employer premiums,1413.96,41.8536,-1372.11
+Who pays,Existing sources,Federal Medicare,1580.23,1580.23,0
+Who pays,Existing sources,Federal Medicaid,807.211,807.211,0
+Who pays,Existing sources,Federal individual-market subsidies,156.762,156.762,0
+Who pays,Existing sources,Government other premium support,24.3658,24.3658,0
+Who pays,Existing sources,State Medicaid,455.067,455.067,0
+Who pays,New financing,Tax employer payroll,0,953.959,953.959
+Who pays,New financing,Tax employee payroll,0,238.49,238.49
+Who pays,New financing,Tax income surtax,0,476.979,476.979
+Who pays,New financing,Tax high income,0,238.49,238.49
+Who pays,New financing,Federal offset pass-through tax,0,93.5609,93.5609
+Who pays,New financing,Deficit,0,476.979,476.979
+Income,Provider hospital,Clinical and other labor,920.179,928.931,8.75122
+Income,Provider hospital,Billing staff labor,26.6375,18.2297,-8.40783
+Income,Provider hospital,Billing vendors,108.673,74.3718,-34.3014
+Income,Provider hospital,Other purchases,1086.93,1114.08,27.1533
+Income,Provider hospital,Operating margin,112.759,-15.9003,-128.659
+Income,Provider physician offices,Clinical and other labor,783.624,820.944,37.3202
+Income,Provider physician offices,Billing staff labor,29.7089,20.1207,-9.58826
+Income,Provider physician offices,Billing vendors,121.204,82.0863,-39.1172
+Income,Provider physician offices,Other purchases,489.458,522.909,33.4511
+Income,Provider physician offices,Operating margin,123.826,15.2267,-108.599
+Income,Provider other professional,Clinical and other labor,115.594,123.554,7.96028
+Income,Provider other professional,Billing staff labor,3.61417,2.44105,-1.17312
+Income,Provider other professional,Billing vendors,14.7447,9.95874,-4.78599
+Income,Provider other professional,Other purchases,96.1458,104.419,8.2732
+Income,Provider other professional,Operating margin,14.6871,7.52527,-7.16185
+Income,Provider dental,Clinical and other labor,110.598,122.833,12.2347
+Income,Provider dental,Billing staff labor,3.49962,2.36082,-1.1388
+Income,Provider dental,Billing vendors,14.2774,9.63145,-4.64595
+Income,Provider dental,Other purchases,84.9491,95.8275,10.8784
+Income,Provider dental,Operating margin,23.7027,54.824,31.1213
+Income,Provider home health,Clinical and other labor,139.485,145.698,6.21299
+Income,Provider home health,Billing staff labor,3.13484,2.10656,-1.02828
+Income,Provider home health,Billing vendors,12.7892,8.59414,-4.19506
+Income,Provider home health,Other purchases,96.7217,102.237,5.51554
+Income,Provider home health,Operating margin,13.27,30.4299,17.1599
+Income,Provider nursing homes,Clinical and other labor,167.155,215.804,48.6491
+Income,Provider nursing homes,Billing staff labor,2.02685,1.36297,-0.663884
+Income,Provider nursing homes,Billing vendors,8.26896,5.56051,-2.70845
+Income,Provider nursing homes,Other purchases,91.6133,118.893,27.2794
+Income,Provider nursing homes,Operating margin,5.4911,53.1709,47.6798
+Income,Provider other health and personal care,Clinical and other labor,192.983,248.732,55.7491
+Income,Provider other health and personal care,Billing staff labor,2.82042,1.8991,-0.921322
+Income,Provider other health and personal care,Billing vendors,11.5065,7.74775,-3.75872
+Income,Provider other health and personal care,Other purchases,251.151,325.733,74.5829
+Income,Provider other health and personal care,Operating margin,19.1025,1.11121,-17.9913
+Income,Provider prescription drugs,Clinical and other labor,156.278,175.751,19.4726
+Income,Provider prescription drugs,Billing staff labor,2.9317,1.98193,-0.94977
+Income,Provider prescription drugs,Billing vendors,11.9604,8.08567,-3.87478
+Income,Provider prescription drugs,Other purchases,391.422,365.571,-25.8512
+Income,Provider prescription drugs,Operating margin,99.281,17.7378,-81.5432
+Income,Provider medical equipment,Clinical and other labor,0,0,0
+Income,Provider medical equipment,Billing staff labor,0,0,0
+Income,Provider medical equipment,Billing vendors,4.0949,2.77763,-1.31726
+Income,Provider medical equipment,Other purchases,96.3666,104.099,7.73207
+Income,Provider medical equipment,Operating margin,8.73578,7.71864,-1.01714
+Income,Insurance,Carriers labor,88.7387,6.79112,-81.9476
+Income,Insurance,Benefit administrators labor,25.9008,2.05676,-23.844
+Income,Insurance,Brokers labor,26.2722,6.92344,-19.3488
+Income,Insurance,Profit and other admin,287.261,6.70777,-280.553
+Income,Government,Public program admin,75.7904,3.16204,-72.6284
+Income,Government,Single-payer admin labor,0,103.416,103.416
+Income,Government,Single-payer admin other,0,103.416,103.416
+Income,Employers,Wage pass-through,0,1097.69,1097.69
+Income,Employers,Retained premium savings,0,274.422,274.422

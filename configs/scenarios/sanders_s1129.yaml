@@ -1,0 +1,18 @@
+# Medicare for All Act of 2019 (S.1129, Sanders). Stylized mapping; behavior and macro at central values.
+# - 4-yr age step-down: yr1 55+ and <19, yr2 45+, yr3 35+, yr4 everyone (sec. 106)
+# - Medicare-level provider rates; drug negotiation (sec. 616); no cost-sharing (sec. 202)
+# - HCBS long-term care covered; institutional LTC stays with Medicaid (sec. 204)
+# - duplicative private coverage banned; supplemental allowed (sec. 107)
+# - financing: Sanders 'Options to Finance M4A' (2019) - 7.5% employer premium, 4% household premium, top-end taxes
+extends: default.yaml
+name: sanders_s1129
+policy:
+  hospital_rate: 1.00
+  physician_rate: 1.00
+  ltc: true
+  ltc_institutional: false
+  cost_sharing: 0.0
+  phase_in_years: 4
+  phase_in_mode: age_stepdown
+  private_role: supplemental
+  financing: {employer_payroll: 0.40, employee_payroll: 0.0, income_surtax: 0.20, high_income: 0.40, deficit: 0.0}

@@ -1,0 +1,16 @@
+# Central design with RAND's demand response (Liu & Eibner 2019, RR-3106).
+# Why: the central case matches CBO's total demand response (about +11.5%), most of it from people who already have
+# insurance. RAND finds much less from them: +2.6% commercial, +2.2% Medicare, +25% uninsured. This is the main
+# disagreement in the literature about use of care, and provider jobs are sensitive to it.
+# Our assumptions, not RAND's: Medicaid and dual eligibles 0 (almost no cost-sharing now); other public = Medicare value.
+extends: default.yaml
+name: central_rand_demand
+structure:
+  uplift_by_cov:
+    uninsured: 0.25
+    nongroup: 0.026
+    esi: 0.026
+    medicare: 0.022
+    medicare_medicaid: 0.0
+    medicaid: 0.0
+    other_public: 0.022

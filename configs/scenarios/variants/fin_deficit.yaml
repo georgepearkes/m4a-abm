@@ -1,0 +1,5 @@
+# Central design, fully deficit-financed.
+extends: default.yaml
+name: fin_deficit
+policy:
+  financing: {employer_payroll: 0.0, employee_payroll: 0.0, income_surtax: 0.0, high_income: 0.0, deficit: 1.0}

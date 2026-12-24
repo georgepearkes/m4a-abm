@@ -1,0 +1,12 @@
+﻿Cut,Group,Hospitals,"Commercial share of revenue, %","Revenue change, %","Median margin before, %","Median margin after, %","Below closure threshold before, %","Below closure threshold after, %"
+All,All,4362,49.7166,-5.56144,4.70333,-0.74001,12.8381,32.8978
+Commercial quintile,1,873,31.5697,7.84407,2.42699,8.47496,15.4639,9.62199
+Commercial quintile,2,872,42.7205,-1.0707,4.01317,3.10505,11.1239,15.1376
+Commercial quintile,3,872,50.2594,-5.71061,5.44281,0.46454,12.9587,24.0826
+Commercial quintile,4,872,58.984,-12.0884,5.82954,-6.39827,11.0092,44.8394
+Commercial quintile,5,873,74.2972,-23.4665,6.40476,-17.6357,13.6312,70.7904
+Rural,No,1880,50.5167,-5.76395,5.94277,1.78988,12.1809,27.0745
+Rural,Yes,2482,48.8664,-5.34626,3.84612,-3.03214,13.336,37.3086
+Ownership,For-profit,746,51.569,-6.32182,8.09662,3.32094,16.8901,31.7694
+Ownership,Government,913,51.2771,-4.07261,2.08919,-4.23728,13.9102,40.8543
+Ownership,Nonprofit,2703,49.0928,-5.78419,4.85231,-0.445085,11.3578,30.5216

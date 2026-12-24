@@ -1,0 +1,501 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.m4a { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.m4a h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.m4a h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.m4a h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.m4a p { margin: 0; }
+.m4a .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.m4a .lede { font-size: var(--cds-font-size-body); max-width: 62rem; line-height: 1.5; margin-top: var(--cds-gap-sm); }
+.m4a .lede b { font-variant-numeric: tabular-nums; }
+.m4a .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.m4a .controls label { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.m4a .dash-select { width: 100%; }
+.m4a .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.m4a .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.m4a .kpi .v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; white-space: nowrap; }
+.m4a .kpi .k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.m4a .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
+.m4a .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-md); }
+.m4a .chart { position: relative; width: 100%; min-height: 220px; }
+.m4a .chart.tall { min-height: 300px; }
+.m4a .chart svg { display: block; overflow: visible; }
+.m4a .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.m4a .chart .axis path, .m4a .chart .axis line { stroke: var(--cds-chart-axis); }
+.m4a .chart .grid line { stroke: var(--cds-chart-grid); }
+.m4a .chart .ref { stroke: var(--cds-chart-reference); stroke-dasharray: 4 3; }
+.m4a .chart .cell-label { fill: var(--color-fg); font-variant-numeric: tabular-nums; pointer-events: none; }
+.m4a .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.m4a .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; background: var(--color-fg-muted); }
+.m4a .legend i.sq { height: 10px; width: 10px; }
+.m4a .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+.m4a .tip div + div { color: var(--cds-text-secondary); }
+.m4a .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; }
+.m4a .ok { color: var(--color-ok); }
+.m4a .bad { color: var(--color-bad); }
+.m4a .tablewrap { overflow-x: auto; }
+.m4a table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.m4a th, .m4a td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.m4a th:first-child, .m4a td:first-child, .m4a th:nth-child(2), .m4a td:nth-child(2) { text-align: left; }
+.m4a th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); vertical-align: bottom; white-space: normal; }
+.m4a details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.m4a details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2rem; line-height: 1.5; font-size: var(--cds-font-size-caption); }
+.m4a .heatcell { cursor: pointer; }
+.m4a .heatcell:focus-visible { outline: 2px solid var(--color-fg); }
+</style>
+
+<div class="m4a">
+  <header id="top">
+    <h1>Medicare for All: macro ABM explorer</h1>
+    <p class="muted">Agent-based model of a US single-payer system, 2027–2036. Every figure is the policy run minus a no-M4A baseline.</p>
+    <p class="lede" id="takeaway">With the choices below, provider employment changes by <b data-draw="kpi" data-field="provider_jobs_pct" data-source="grid">—</b> by 2036 (clinical staff <b data-draw="kpi" data-field="clinical_pct" data-source="grid">—</b>), while the gross reshuffling of health-related income streams peaks at <b data-draw="kpi" data-field="gross_realloc_pct_gdp" data-source="grid">—</b> of GDP. The prior that M4A barely dents provider jobs yet heavily disrupts health income <b data-draw="verdict" data-field="prior_holds" data-source="grid">—</b> here.</p>
+  </header>
+
+  <section id="explorer">
+    <h2>Design explorer</h2>
+    <p class="muted" style="margin-bottom: var(--cds-gap-md)">Pick a design. Results come from 2,520 precomputed runs at central values for everything not listed (internal macro block). Click a heatmap cell to set the hospital rate and billing cut.</p>
+    <div class="controls card" id="controls">
+      <label>Hospital rate (× Medicare)
+        <select class="dash-select" data-axis="hospital_rate" aria-label="Hospital rate">
+          <option value="0.9">0.9×</option><option value="1.0">1.0×</option><option value="1.1" selected>1.1× (central)</option><option value="1.2">1.2×</option><option value="1.3">1.3×</option><option value="1.4">1.4×</option><option value="1.5">1.5×</option>
+        </select></label>
+      <label>Billing-admin cut at providers
+        <select class="dash-select" data-axis="bir_reduction" aria-label="Billing-admin cut">
+          <option value="0.2">20%</option><option value="0.33" selected>33% (central)</option><option value="0.5">50%</option><option value="0.65">65%</option><option value="0.8">80%</option>
+        </select></label>
+      <label>Demand response to coverage
+        <select class="dash-select" data-axis="uplift_scale" aria-label="Demand response">
+          <option value="0.5">Low</option><option value="1.0" selected>Central</option><option value="1.5">High</option>
+        </select></label>
+      <label>Premium savings passed to wages
+        <select class="dash-select" data-axis="passthrough" aria-label="Wage pass-through">
+          <option value="0.6">60%</option><option value="0.8" selected>80% (central)</option><option value="1.0">100%</option>
+        </select></label>
+      <label>Long-term care benefit
+        <select class="dash-select" data-axis="ltc" aria-label="Long-term care">
+          <option value="yes" selected>Covered</option><option value="no">Not covered</option>
+        </select></label>
+      <label>Financing
+        <select class="dash-select" data-axis="financing" aria-label="Financing">
+          <option value="central" selected>Mixed, 20% borrowed (central)</option><option value="payroll">Payroll taxes</option><option value="progressive">Progressive income taxes</option><option value="deficit">All borrowed</option>
+        </select></label>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis">
+    <div class="card kpi" id="kpi-provider" data-embeddable><div class="k">Provider jobs, 2036</div><div class="v" data-draw="kpi" data-field="provider_jobs_pct" data-source="grid">—</div><div class="k">NAICS 621–623 plus home care; threshold ±2%</div></div>
+    <div class="card kpi" id="kpi-clinical" data-embeddable><div class="k">Clinical staff, 2036</div><div class="v" data-draw="kpi" data-field="clinical_pct" data-source="grid">—</div><div class="k">excludes in-house billing staff</div></div>
+    <div class="card kpi" id="kpi-gross" data-embeddable><div class="k">Gross income reallocation</div><div class="v" data-draw="kpi" data-field="gross_realloc_pct_gdp" data-source="grid">—</div><div class="k">% of GDP, peak year; threshold 2%</div></div>
+    <div class="card kpi" id="kpi-closures" data-embeddable><div class="k">Hospital closures</div><div class="v" data-draw="kpi" data-field="closures" data-source="grid">—</div><div class="k">of 4,362 hospitals, by 2036</div></div>
+    <div class="card kpi" id="kpi-gdp" data-embeddable><div class="k">Real GDP, 2036</div><div class="v" data-draw="kpi" data-field="gdp_pct_2036" data-source="grid">—</div><div class="k">internal macro block</div></div>
+    <div class="card kpi" id="kpi-deficit" data-embeddable><div class="k">Added federal deficit, 2036</div><div class="v" data-draw="kpi" data-field="deficit_pct_gdp_2036" data-source="grid">—</div><div class="k">% of GDP, internal macro block</div></div>
+  </section>
+
+  <section class="grid2" id="paths">
+    <div class="card" id="chart-jobs" data-embeddable>
+      <h3>Provider employment, % vs baseline</h3>
+      <div class="legend"><span><i data-sw="0"></i>All provider jobs</span><span><i data-sw="1"></i>Clinical staff</span><span><i class="refkey"></i>±2% threshold</span></div>
+      <div class="chart" data-draw="path" data-series="provider_jobs_pct,provider_clinical_pct" data-ref="-2" data-unit="%" data-source="grid_paths grid" role="img" aria-label="Provider and clinical employment by year for the selected design"></div>
+    </div>
+    <div class="card" id="chart-gdp" data-embeddable>
+      <h3>Real GDP, % vs baseline, and added deficit, % of GDP</h3>
+      <div class="legend"><span><i data-sw="0"></i>Real GDP</span><span><i data-sw="1"></i>Added deficit</span></div>
+      <div class="chart" data-draw="path" data-series="gdp_pct,deficit_pct_gdp" data-ref="0" data-unit="" data-source="grid_paths grid" role="img" aria-label="Real GDP and added deficit by year for the selected design"></div>
+    </div>
+  </section>
+
+  <section class="card" id="heatmap" data-embeddable>
+    <h3>Where the prior holds: provider jobs in 2036 by hospital rate and billing cut</h3>
+    <p class="muted">Other choices as selected above. Darker = larger job loss. Outlined in green: the prior holds (worst-quarter provider jobs within ±2% and gross reallocation above 2% of GDP).</p>
+    <div class="chart tall" data-draw="heat" data-source="grid" role="img" aria-label="Heatmap of provider job change by hospital rate and billing-admin cut"></div>
+  </section>
+
+  <section id="scenarios">
+    <h2>Named scenarios</h2>
+    <p class="muted" style="margin-bottom: var(--cds-gap-md)">Bill mappings are stylized. Central behavior; GDP and deficit from the FRB/US soft link. CBO options are validation benchmarks.</p>
+    <div class="card" id="chart-scen" data-embeddable>
+      <h3>Provider and clinical jobs by scenario, % in 2036</h3>
+      <div class="legend"><span><i class="sq" data-sw="0"></i>All provider jobs</span><span><i class="sq" data-sw="1"></i>Clinical staff</span><span><i class="refkey"></i>−2% threshold</span></div>
+      <div class="chart tall" data-draw="scenbars" data-source="scenarios" role="img" aria-label="Bar chart of provider and clinical job change for each named scenario"></div>
+    </div>
+    <div class="card tablewrap" id="table-scen" style="margin-top: var(--cds-gap-md)">
+      <table data-source="scenarios" data-row-key="scenario">
+        <thead><tr>
+          <th data-field="label">Scenario</th><th data-field="kind">Type</th><th data-field="provider_jobs_pct">Provider jobs %</th><th data-field="clinical_pct">Clinical %</th><th data-field="gross_realloc_pct_gdp">Gross realloc. % GDP</th><th data-field="closures">Closures</th><th data-field="nhe_pct">Health spending %</th><th data-field="hospital_rate_end">Hospital rate end (× Medicare)</th><th data-field="gdp_pct_2036_frbus">GDP 2036 % (FRB/US)</th><th data-field="deficit_pct_gdp_2036_frbus">Deficit 2036 % GDP (FRB/US)</th><th data-field="prior_holds">Prior holds</th>
+        </tr></thead>
+        <tbody data-draw="scentable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="tornado" data-embeddable>
+    <h2>What moves the results</h2>
+    <p class="muted" style="margin-bottom: var(--cds-gap-md)">Each setting moved alone from the central design to its low and high value (policy: design range; behavior: Monte Carlo range). Bars show the change from central.</p>
+    <label class="muted" style="display: block; max-width: 280px; margin-bottom: var(--cds-gap-md)">Outcome
+      <select class="dash-select" id="tornado-outcome" aria-label="Tornado outcome">
+        <option value="Provider jobs, %">Provider jobs, % (2036)</option><option value="Clinical jobs, %">Clinical jobs, % (2036)</option><option value="Gross reallocation, % GDP">Gross reallocation, % GDP (peak)</option><option value="Real GDP 2036, %">Real GDP 2036, %</option><option value="Deficit 2036, % GDP">Deficit 2036, % GDP</option>
+      </select></label>
+    <div class="legend"><span><i class="sq" data-sw="1"></i>Low value</span><span><i class="sq" data-sw="0"></i>High value</span></div>
+    <div class="chart tall" data-draw="tornado" data-source="tornado" role="img" aria-label="Tornado chart of the ten settings that move the selected outcome most"></div>
+  </section>
+
+  <section id="closures">
+    <h2>Two macro closures, central design</h2>
+    <p class="muted" style="margin-bottom: var(--cds-gap-md)">The simple internal block vs the Federal Reserve's FRB/US model, soft-linked to the ABM. FRB/US closes the output gap faster, so it shows little inflation and a smaller rate response.</p>
+    <div class="legend"><span><i data-sw="0"></i>Internal block</span><span><i data-sw="1"></i>FRB/US</span></div>
+    <div class="grid4">
+      <div class="card" id="clo-gdp" data-embeddable><h3>Real GDP, %</h3><div class="chart" data-draw="clo" data-var="Real GDP, %" data-source="closures" role="img" aria-label="Real GDP under both closures"></div></div>
+      <div class="card" id="clo-infl" data-embeddable><h3>Core PCE inflation, pp</h3><div class="chart" data-draw="clo" data-var="Core PCE inflation, pp" data-source="closures" role="img" aria-label="Core inflation under both closures"></div></div>
+      <div class="card" id="clo-ffr" data-embeddable><h3>Fed funds rate, pp</h3><div class="chart" data-draw="clo" data-var="Fed funds rate, pp" data-source="closures" role="img" aria-label="Fed funds rate under both closures"></div></div>
+      <div class="card" id="clo-def" data-embeddable><h3>Federal deficit, % of GDP</h3><div class="chart" data-draw="clo" data-var="Federal deficit, % GDP" data-source="closures" role="img" aria-label="Federal deficit under both closures"></div></div>
+    </div>
+  </section>
+
+  <details class="card" id="notes">
+    <summary>Definitions and caveats</summary>
+    <ul>
+      <li><b>Prior test.</b> The prior holds when provider employment stays within ±2% of baseline in every quarter after enactment and gross income-stream reallocation exceeds 2% of GDP in its peak year. The cards show provider jobs at the 2036 horizon.</li>
+      <li><b>Provider jobs</b> cover hospitals, physician and other offices, nursing and residential care, and home care, including in-house billing staff. <b>Clinical staff</b> excludes billing staff, so a smaller billing cut flatters the provider total.</li>
+      <li><b>Gross reallocation</b> is the sum of absolute changes in health-related income streams: clinical and billing wages, vendor and supplier purchases, provider margins, insurer labor and profit, public and single-payer administration, and employer premium savings.</li>
+      <li><b>Staffing cap.</b> Clinical staff per patient can fall at most 8% in total, from evidence on large payment shocks (BBA 1997, German DRGs, Ontario 1990s). That evidence is about hospital nurses; applying the same cap to every service is our modeling choice. It limits job losses when hospital margins stay below baseline.</li>
+      <li><b>Demand response.</b> Free care raises use most for the uninsured (+25%, Oregon Medicaid experiment). For people already insured it is scaled by what they pay out of pocket today, with the total set to match CBO (2020). RAND (2019) expects only 2–3% more use from the insured; the "RAND demand response" scenario shows that case.</li>
+      <li><b>Macro.</b> The explorer uses the internal macro block, which overstates inflation and rates after a supply shock. Named scenarios report FRB/US. Employment losses come mostly from lower labor supply (free coverage and new taxes), not health-sector layoffs.</li>
+      <li><b>Not modeled:</b> a public option; long-run health or pharma-innovation effects; state-level detail.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  const M = (window.M4A = window.M4A || {});
+  const root = () => document.querySelector('.m4a');
+  const rowsOf = (id) => {
+    const d = dash.data(id);
+    if (d.status !== 'ok') return { status: d.status, rows: [] };
+    const rows = Array.isArray(d.data) ? d.data : (d.data && Array.isArray(d.data.rows) ? d.data.rows : []);
+    return { status: 'ok', rows };
+  };
+  const key = (r) => [+r.hospital_rate, +r.bir_reduction, +r.uplift_scale, +r.passthrough, r.ltc, r.financing].join('|');
+  M.selection = () => {
+    const s = {};
+    root().querySelectorAll('select[data-axis]').forEach((el) => { s[el.dataset.axis] = el.value; });
+    return s;
+  };
+  M.gridIndex = () => {
+    const g = rowsOf('grid');
+    if (g.status !== 'ok') return null;
+    if (M._g !== g.rows) {
+      M._g = g.rows;
+      M._idx = new Map(g.rows.map((r) => [key(r), r]));
+    }
+    return M._idx;
+  };
+  M.point = (over) => {
+    const idx = M.gridIndex();
+    if (!idx) return null;
+    return idx.get(key(Object.assign(M.selection(), over || {}))) || null;
+  };
+  M.paths = (pid) => {
+    const p = rowsOf('grid_paths');
+    if (p.status !== 'ok') return null;
+    if (M._p !== p.rows) {
+      M._p = p.rows;
+      M._pidx = d3.group(p.rows, (r) => +r.pid);
+    }
+    return (M._pidx.get(+pid) || []).slice().sort((a, b) => a.year - b.year);
+  };
+  M.fmt = {
+    pct: (v) => (isNaN(v) ? '—' : d3.format('+.1f')(v).replace('-', '−') + '%'),
+    pp: (v) => (isNaN(v) ? '—' : d3.format('+.2f')(v).replace('-', '−')),
+    gdp: (v) => (isNaN(v) ? '—' : d3.format('.1f')(v) + '%'),
+    int: (v) => (isNaN(v) ? '—' : d3.format(',')(Math.round(v))),
+  };
+  M.redraw = () => ['kpi', 'verdict', 'path', 'heat'].forEach((n) => dash.draw(n));
+  root().querySelectorAll('select[data-axis]').forEach((el) => el.addEventListener('change', M.redraw));
+  const tsel = root().querySelector('#tornado-outcome');
+  if (tsel) tsel.addEventListener('change', () => dash.draw('tornado'));
+  dash.onData(() => {
+    root().querySelectorAll('[data-sw]').forEach((el) => { el.style.background = dash.colors[+el.dataset.sw % dash.colors.length]; });
+    root().querySelectorAll('.refkey').forEach((el) => { el.style.background = 'var(--cds-chart-reference)'; });
+  });
+
+  // tooltip helper (inside a drawing's element)
+  M.tip = (el) => {
+    const t = document.createElement('div');
+    t.className = 'tip';
+    t.hidden = true;
+    el.appendChild(t);
+    return {
+      show(lines, x, y) {
+        t.replaceChildren(...lines.map((s) => { const d = document.createElement('div'); d.textContent = s; return d; }));
+        t.hidden = false;
+        const w = t.offsetWidth, W = el.clientWidth;
+        t.style.left = Math.max(0, Math.min(W - w, x + 12)) + 'px';
+        t.style.top = Math.max(0, y - 10) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  };
+
+  // generic line chart: series = [{name, color, values: [{x, y}]}]
+  M.lineChart = (el, series, o) => {
+    el.replaceChildren();
+    const W = Math.max(240, el.clientWidth), H = o.h || 220;
+    const all = series.flatMap((s) => s.values);
+    if (!all.length) { el.textContent = '—'; return; }
+    const ys = all.map((d) => d.y).concat(o.refs || []);
+    let [y0, y1] = d3.extent(ys);
+    if (y0 === y1) { y0 -= 1; y1 += 1; }
+    const pad = (y1 - y0) * 0.08;
+    const y = d3.scaleLinear().domain([Math.min(y0 - pad, 0), Math.max(y1 + pad, 0)]).nice();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+    const yt = y.ticks(5);
+    const probe = svg.append('g');
+    const widths = yt.map((v) => probe.append('text').text(o.yfmt(v)).node().getComputedTextLength());
+    probe.remove();
+    const m = { t: 8, r: 12, b: 24, l: Math.ceil(d3.max(widths) || 30) + 10 };
+    y.range([H - m.b, m.t]);
+    const xs = d3.extent(all, (d) => d.x);
+    const x = d3.scaleLinear().domain(xs).range([m.l, W - m.r]);
+    svg.append('g').attr('class', 'grid').selectAll('line').data(yt).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).tickValues(yt).tickFormat(o.yfmt).tickSize(0)).call((g) => g.select('.domain').remove());
+    const nx = Math.max(2, Math.min(xs[1] - xs[0], Math.floor((W - m.l - m.r) / 48)));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(nx).tickFormat(d3.format('d')));
+    (o.refs || []).forEach((r) => svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r)).attr('y2', y(r)));
+    const line = d3.line().x((d) => x(d.x)).y((d) => y(d.y));
+    series.forEach((s) => {
+      svg.append('path').attr('d', line(s.values)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2);
+      svg.append('g').selectAll('circle').data(s.values).join('circle').attr('r', 2.5)
+        .attr('cx', (d) => x(d.x)).attr('cy', (d) => y(d.y)).style('fill', s.color);
+    });
+    const tip = M.tip(el);
+    const rule = svg.append('line').attr('class', 'ref').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev, el);
+        const xv = Math.round(x.invert(d3.pointer(ev)[0]));
+        rule.attr('x1', x(xv)).attr('x2', x(xv)).style('opacity', 1);
+        const lines = [String(xv)].concat(series.map((s) => {
+          const p = s.values.find((d) => d.x === xv);
+          return `${s.name}: ${p ? o.tfmt(p.y) : '—'}`;
+        }));
+        tip.show(lines, px, py);
+      })
+      .on('pointerleave', () => { rule.style('opacity', 0); tip.hide(); });
+  };
+})();
+</script>
+
+<script>
+(function () {
+  const M = window.M4A;
+  const FMT = { provider_jobs_pct: 'pct', clinical_pct: 'pct', gross_realloc_pct_gdp: 'gdp', closures: 'int', gdp_pct_2036: 'pct', deficit_pct_gdp_2036: 'gdp' };
+  dash.draw('kpi', (el) => {
+    const p = M.point();
+    el.classList.remove('dash-skeleton');
+    if (!p) { el.textContent = '—'; el.removeAttribute('data-where'); return; }
+    el.setAttribute('data-where', 'pid=' + p.pid);
+    const f = el.dataset.field;
+    el.textContent = M.fmt[FMT[f] || 'pct'](+p[f]);
+  });
+  dash.draw('verdict', (el) => {
+    const p = M.point();
+    if (!p) { el.textContent = '—'; el.className = ''; return; }
+    el.setAttribute('data-where', 'pid=' + p.pid);
+    const yes = p.prior_holds === 'yes';
+    el.textContent = yes ? 'holds' : 'fails';
+    el.className = yes ? 'ok' : 'bad';
+  });
+  dash.draw('path', (el) => {
+    const p = M.point();
+    const rows = p ? M.paths(p.pid) : null;
+    if (!p || !rows || !rows.length) { el.replaceChildren(); el.textContent = '—'; return; }
+    const names = { provider_jobs_pct: 'All provider jobs', provider_clinical_pct: 'Clinical staff', gdp_pct: 'Real GDP', deficit_pct_gdp: 'Added deficit' };
+    const unit = el.dataset.unit;
+    const series = el.dataset.series.split(',').map((k, i) => ({
+      name: names[k] || k, color: dash.colors[i % dash.colors.length],
+      values: rows.map((r) => ({ x: +r.year, y: +r[k] })).filter((d) => !isNaN(d.y)),
+    }));
+    const refs = el.dataset.ref.split(',').map(Number);
+    M.lineChart(el, series, {
+      refs: unit === '%' ? [-2] : refs,
+      yfmt: (v) => d3.format('.1f')(v).replace('-', '−') + (unit === '%' ? '%' : ''),
+      tfmt: (v) => d3.format('+.2f')(v).replace('-', '−') + (unit === '%' ? '%' : ''),
+    });
+  });
+  dash.draw('heat', (el) => {
+    const idx = M.gridIndex();
+    el.replaceChildren();
+    if (!idx) { el.textContent = '—'; return; }
+    const sel = M.selection();
+    const HR = ['0.9', '1.0', '1.1', '1.2', '1.3', '1.4', '1.5'];
+    const BR = ['0.2', '0.33', '0.5', '0.65', '0.8'];
+    const W = Math.max(280, el.clientWidth);
+    const m = { t: 8, r: 8, b: 40, l: 58 };
+    const cw = (W - m.l - m.r) / HR.length, ch = 40;
+    const H = m.t + m.b + ch * BR.length;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
+    const cells = [];
+    BR.forEach((b, j) => HR.forEach((h, i) => {
+      const p = M.point({ hospital_rate: h, bir_reduction: b });
+      if (p) cells.push({ i, j, h, b, p });
+    }));
+    const maxAbs = d3.max(cells, (c) => Math.abs(+c.p.provider_jobs_pct)) || 1;
+    const tip = M.tip(el);
+    const g = svg.selectAll('g.heatcell').data(cells).join('g').attr('class', 'heatcell')
+      .attr('transform', (c) => `translate(${m.l + c.i * cw},${m.t + c.j * ch})`)
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', (c) => `Hospital ${c.h}x, billing cut ${Math.round(c.b * 100)}%: provider jobs ${M.fmt.pct(+c.p.provider_jobs_pct)}`);
+    g.append('rect').attr('x', 1).attr('y', 1).attr('width', cw - 2).attr('height', ch - 2).attr('rx', 3)
+      .style('fill', (c) => (+c.p.provider_jobs_pct < 0 ? 'var(--cds-chart-status-critical)' : 'var(--color-ok)'))
+      .style('fill-opacity', (c) => 0.08 + 0.72 * Math.min(1, Math.abs(+c.p.provider_jobs_pct) / maxAbs))
+      .style('stroke', (c) => (c.h === sel.hospital_rate && c.b === sel.bir_reduction ? 'var(--color-fg)' : (c.p.prior_holds === 'yes' ? 'var(--color-ok)' : 'none')))
+      .attr('stroke-width', (c) => (c.h === sel.hospital_rate && c.b === sel.bir_reduction ? 2.5 : 2));
+    g.append('text').attr('class', 'cell-label').attr('x', cw / 2).attr('y', ch / 2 + 4).attr('text-anchor', 'middle')
+      .text((c) => d3.format('.1f')(+c.p.provider_jobs_pct).replace('-', '−'));
+    const pick = (c) => {
+      document.querySelectorAll('.m4a select[data-axis="hospital_rate"]').forEach((s) => { s.value = c.h; });
+      document.querySelectorAll('.m4a select[data-axis="bir_reduction"]').forEach((s) => { s.value = c.b; });
+      M.redraw();
+    };
+    g.on('click', (ev, c) => pick(c))
+      .on('keydown', (ev, c) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(c); } })
+      .on('pointermove', (ev, c) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.show([`Hospital ${c.h}× · billing cut ${Math.round(c.b * 100)}%`,
+          `Provider jobs ${M.fmt.pct(+c.p.provider_jobs_pct)} · clinical ${M.fmt.pct(+c.p.clinical_pct)}`,
+          `Gross reallocation ${M.fmt.gdp(+c.p.gross_realloc_pct_gdp)} of GDP · closures ${M.fmt.int(+c.p.closures)}`,
+          `Prior holds: ${c.p.prior_holds}`], px, py);
+      })
+      .on('pointerleave', () => tip.hide());
+    svg.append('g').selectAll('text').data(HR).join('text').attr('x', (d, i) => m.l + i * cw + cw / 2).attr('y', H - m.b + 16)
+      .attr('text-anchor', 'middle').text((d) => d + '×');
+    svg.append('text').attr('x', m.l + (W - m.l - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('Hospital rate (× Medicare)');
+    svg.append('g').selectAll('text').data(BR).join('text').attr('x', m.l - 8).attr('y', (d, j) => m.t + j * ch + ch / 2 + 4)
+      .attr('text-anchor', 'end').text((d) => Math.round(d * 100) + '% cut');
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const M = window.M4A;
+  const rowsOf = (id) => {
+    const d = dash.data(id);
+    if (d.status !== 'ok') return null;
+    return Array.isArray(d.data) ? d.data : (d.data && Array.isArray(d.data.rows) ? d.data.rows : []);
+  };
+  dash.draw('scentable', (el) => {
+    const rows = rowsOf('scenarios');
+    el.replaceChildren();
+    if (!rows) {
+      const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = 11;
+      td.textContent = dash.data('scenarios').status === 'error' ? 'Scenario data failed to load.' : '—';
+      return;
+    }
+    const f2 = (v) => (v === null || v === undefined ? '—' : d3.format('.2f')(+v).replace('-', '−'));
+    rows.forEach((r) => {
+      const tr = el.insertRow();
+      tr.dataset.key = r.scenario;
+      [r.label, r.kind, f2(r.provider_jobs_pct), f2(r.clinical_pct), f2(r.gross_realloc_pct_gdp), d3.format(',')(+r.closures),
+        f2(r.nhe_pct), f2(r.hospital_rate_end), f2(r.gdp_pct_2036_frbus), f2(r.deficit_pct_gdp_2036_frbus), r.prior_holds]
+        .forEach((v, i) => {
+          const td = tr.insertCell();
+          td.textContent = v;
+          if (i === 10) td.className = v === 'yes' ? 'ok' : 'bad';
+        });
+    });
+  });
+  dash.draw('scenbars', (el) => {
+    const rows = rowsOf('scenarios');
+    el.replaceChildren();
+    if (!rows || !rows.length) { el.textContent = dash.data('scenarios').status === 'error' ? 'Scenario data failed to load.' : '—'; return; }
+    const W = Math.max(280, el.clientWidth);
+    const keys = [['provider_jobs_pct', 'All provider jobs'], ['clinical_pct', 'Clinical staff']];
+    const svg = d3.select(el).append('svg').attr('width', W);
+    const probe = svg.append('g');
+    const lw = d3.max(rows.map((r) => probe.append('text').text(r.label).node().getComputedTextLength())) || 120;
+    probe.remove();
+    const bh = 9, gap = 8, rowH = bh * 2 + gap;
+    const m = { t: 4, r: 40, b: 22, l: Math.min(lw + 10, W * 0.5) };
+    const H = m.t + m.b + rowH * rows.length;
+    svg.attr('height', H);
+    const vals = rows.flatMap((r) => keys.map(([k]) => +r[k])).concat([0, -2]);
+    const x = d3.scaleLinear().domain(d3.extent(vals)).nice().range([m.l, W - m.r]);
+    svg.append('g').attr('class', 'grid').selectAll('line').data(x.ticks(5)).join('line')
+      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 60))).tickFormat((v) => d3.format('.1~f')(v).replace('-', '−') + '%'));
+    svg.append('line').attr('class', 'ref').attr('x1', x(-2)).attr('x2', x(-2)).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    const tip = M.tip(el);
+    rows.forEach((r, i) => {
+      const y0 = m.t + i * rowH;
+      svg.append('text').attr('x', m.l - 8).attr('y', y0 + bh + 3).attr('text-anchor', 'end').text(r.label);
+      keys.forEach(([k, name], j) => {
+        const v = +r[k];
+        svg.append('rect').attr('x', Math.min(x(0), x(v))).attr('y', y0 + j * bh).attr('width', Math.abs(x(v) - x(0))).attr('height', bh - 1)
+          .style('fill', dash.colors[j % dash.colors.length])
+          .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); tip.show([r.label, `${name}: ${M.fmt.pct(v)}`], px, py); })
+          .on('pointerleave', () => tip.hide());
+      });
+    });
+  });
+  dash.draw('tornado', (el) => {
+    const rows = rowsOf('tornado');
+    el.replaceChildren();
+    if (!rows) { el.textContent = dash.data('tornado').status === 'error' ? 'Sensitivity data failed to load.' : '—'; return; }
+    const sel = document.querySelector('#tornado-outcome');
+    const out = sel ? sel.value : 'Provider jobs, %';
+    const rs = rows.filter((r) => r.outcome === out).sort((a, b) => b.swing - a.swing);
+    if (!rs.length) { el.textContent = '—'; return; }
+    const W = Math.max(280, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('width', W);
+    const probe = svg.append('g');
+    const lw = d3.max(rs.map((r) => probe.append('text').text(r.label).node().getComputedTextLength())) || 120;
+    probe.remove();
+    const rowH = 30;
+    const m = { t: 18, r: 16, b: 22, l: Math.min(lw + 10, W * 0.45) };
+    const H = m.t + m.b + rowH * rs.length;
+    svg.attr('height', H);
+    const ext = d3.extent(rs.flatMap((r) => [+r.low_delta, +r.high_delta]).concat([0]));
+    const x = d3.scaleLinear().domain(ext).nice().range([m.l, W - m.r]);
+    const fmt = (v) => d3.format('+.2f')(v).replace('-', '−');
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 60))).tickFormat((v) => d3.format('.1f')(v).replace('-', '−')));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t - 6).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('text').attr('x', x(0)).attr('y', 10).attr('text-anchor', 'middle').text(`central ${d3.format('.2f')(+rs[0].central).replace('-', '−')}`);
+    const tip = M.tip(el);
+    rs.forEach((r, i) => {
+      const y0 = m.t + i * rowH;
+      svg.append('text').attr('x', m.l - 8).attr('y', y0 + rowH / 2 + 4).attr('text-anchor', 'end').text(r.label);
+      [['low', 1], ['high', 0]].forEach(([side, ci]) => {
+        const v = +r[side + '_delta'];
+        svg.append('rect').attr('x', Math.min(x(0), x(v))).attr('y', y0 + 5).attr('width', Math.max(1, Math.abs(x(v) - x(0)))).attr('height', rowH - 10)
+          .style('fill', dash.colors[ci % dash.colors.length]).style('fill-opacity', 0.85)
+          .on('pointermove', (ev) => {
+            const [px, py] = d3.pointer(ev, el);
+            tip.show([r.label, `Low (${r.low_value}): ${fmt(+r.low_delta)}`, `High (${r.high_value}): ${fmt(+r.high_delta)}`], px, py);
+          })
+          .on('pointerleave', () => tip.hide());
+      });
+    });
+  });
+  dash.draw('clo', (el) => {
+    const rows = rowsOf('closures');
+    el.replaceChildren();
+    if (!rows) { el.textContent = dash.data('closures').status === 'error' ? 'Closure data failed to load.' : '—'; return; }
+    const v = el.dataset.var;
+    const series = ['internal', 'FRB/US'].map((c, i) => ({
+      name: c === 'internal' ? 'Internal block' : 'FRB/US', color: dash.colors[i % dash.colors.length],
+      values: rows.filter((r) => r.variable === v && r.closure === c).map((r) => ({ x: +r.year, y: +r.value })).sort((a, b) => a.x - b.x),
+    }));
+    M.lineChart(el, series, { h: 180, refs: [0], yfmt: (t) => d3.format('.1f')(t).replace('-', '−'), tfmt: (t) => d3.format('+.2f')(t).replace('-', '−') });
+  });
+})();
+</script>

@@ -1,0 +1,14 @@
+# CBO (2020) illustrative single-payer Option 2 (WP 2020-08, Exh. 1-1). Validation benchmark, not a preset.
+name: cbo_opt2
+policy:
+  hospital_rate: 1.23
+  physician_rate: 1.11
+  other_rate: 1.0
+  drug_discount: 0.28
+  cost_sharing: 0.075
+  ltc: false
+  dental_vision_hearing: true
+  cover_undocumented: true
+  phase_in_mode: immediate
+  sp_admin_share: 0.016
+  private_role: prohibited

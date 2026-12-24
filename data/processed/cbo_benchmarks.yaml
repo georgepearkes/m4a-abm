@@ -1,0 +1,874 @@
+# CBO single-payer benchmarks (five illustrative options), extracted for the m4a-abm model.
+#
+# Sources (page numbers are the PRINTED page numbers in each document, not PDF page index;
+# PDF page = printed page + 1 for WP 2020-08, + 6 for WP 2022-02):
+#   WP   = CBO Working Paper 2020-08 (Dec 2020), "How CBO Analyzes the Costs of Proposals for Single-Payer
+#          Health Care Systems That Are Based on Medicare's FFS Program", file 56811-Single-Payer.pdf
+#   ECON = CBO Working Paper 2022-02 (Feb 2022, J. Nelson), "Economic Effects of Five Illustrative
+#          Single-Payer Health Care Systems", file 57637-Single-Payer-Systems.pdf
+#
+# Conventions: dollars are nominal billions in calendar 2030 unless a key says otherwise.
+# "Change" = relative to CBO current-law projection (Sept 2020 baseline, July 2020 economic projections).
+# Fields tagged DERIVED are my arithmetic on CBO numbers, not CBO-reported. n/r = not reported by CBO.
+# Policy timing: WP assumes enactment 2020, coverage starts 2025, results reported for 2030 only.
+#        ECON assumes announcement end-2020, implementation Jan 2021, results 2021-2030 (annual in figures;
+#        2021/2025/2030 in Table 6).
+
+meta:
+  units_default: "nominal billions of dollars, calendar 2030"
+  current_law_2030:
+    nhe_bn: {value: 6631, source: "WP p.12, Exh 1-1"}
+    nhe_pct_gdp: {value: 21.4, source: "ECON p.1"}
+    gdp_bn: {value: 31022, source: "WP p.121, Exh 11-1 note a"}
+    federal_subsidies_bn: {value: 2820, source: "WP p.12, Exh 1-1 (excludes discretionary; discretionary = 312)"}
+    federal_subsidies_pct_gdp: {value: 9.1, source: "ECON p.1"}
+    out_of_pocket_bn: {value: 721, source: "WP p.12, Exh 1-1"}
+    out_of_pocket_per_capita_usd: {value: 2062, source: "WP p.141"}
+    personal_health_care_bn: {value: 5662, source: "WP p.129, Exh 11-4"}
+    personal_health_care_by_category_bn:
+      hospital: 2226
+      physician_clinical: 1414
+      prescription_drugs: 574
+      ltss: 425
+      other_services: 1022
+      source: "WP p.129, Exh 11-4"
+    population_m: {value: 350, source: "WP p.119"}
+    insured_m: {value: 318, source: "WP p.119"}
+    uninsured_m_monthly_avg: {value: 31, pct: 9, source: "WP p.119"}
+    employment_based_coverage_m: {value: 172, source: "WP p.119"}
+    medicare_m: {value: 78, source: "WP p.119"}
+    medicaid_m: {value: 77, source: "WP p.119"}
+    private_insurance_spending_bn: {value: 2137, source: "WP p.124, Exh 11-3"}
+    medicare_spending_bn_gross: {value: 1625, source: "WP p.124, Exh 11-3"}
+    medicaid_chip_spending_bn: {value: 1082, source: "WP p.124, Exh 11-3"}
+    federal_share_of_nhe_pct_incl_discretionary: {value: 47, source: "WP p.124, Exh 11-3"}
+    employer_health_benefits_share_of_labor_compensation_pct: {value: 7.0, source: "ECON p.2"}
+    oop_plus_household_premium_share_of_gdp_pct: {value: 5.2, source: "ECON p.44, Table 2 (2030; 4.6 in 2020)"}
+    health_insurance_industry_employment_2020: {value: 400000, source: "ECON p.26 (approx.; 'nearly eliminated' under single payer)"}
+  current_law_payment_rates_relative_to_medicare_ffs:
+    hospital_private_insurance_pct_of_medicare: {y2020: 203, y2030: 245, source: "WP p.47-48"}
+    hospital_medicaid_pct_of_medicare_incl_supplemental: {y2020: 108, source: "WP p.47"}
+    hospital_uninsured_pct_of_medicare: {y2020: 80, source: "WP p.48"}
+    physician_private_insurance_pct_of_medicare: {y2020: 125, y2030: 161, source: "WP p.48,49"}
+    physician_medicaid_pct_of_medicare: {y2020: 73, y2030: 80, source: "WP p.48,50"}
+    physician_uninsured_pct_of_medicare: {y2020: 80, source: "WP p.48"}
+    all_payer_weighted_avg_2025_pct_of_medicare_after_supplemental_adjust: {hospital: 139, physician_clinical: 115, other_services: 107, source: "WP p.30"}
+  scope_notes:
+    - "WP (budget/NHE paper) contains no macro results; ECON (OLG model) contains no provider employment, closures, or health-sector output."
+    - "ECON results EXCLUDE financing effects (system is made deficit-neutral by cutting noninvestment government purchases, which go negative). Table 9 gives approximate financed variants for Options 2 and 5 only."
+    - "ECON states the 7% HCBS wage increase (p.4, p.10); WP states 8% (p.35, p.101). Treat as the same policy; unreconciled rounding in source."
+    - "ECON p.14 says payment-rate NHE reduction is $508-530B in 2030 for the low-rate options; WP Exh 11-2 gives -533 (Opt 2) and -508 (Opt 3). Minor inconsistency in source."
+
+common_design:
+  coverage_eligibility:
+    value: "All US residents incl. not lawfully present; temporary visitors excluded. ~99% insured (about 2M of ~10M not-lawfully-present residents would not enroll)."
+    source: "WP p.13, p.27, p.119; ECON p.3 fn6, p.8"
+  covered_benefits:
+    value: "Hospital, physician/clinical, Rx drugs, dental, vision, hearing, school health, plus all Medicare benefits (SNF, home health, hospice, DME, ambulance). No private duplicate or cost-sharing supplemental insurance; FSAs/HSAs not allowed."
+    source: "WP p.27, p.28, p.38 fn24"
+  payment_method:
+    value: "Medicare-FFS-style fee schedule, federal government pays providers directly; providers not government-owned. Each provider's rate initially its own 2020 all-payer weighted average (updated to 2025); 2025-2030 rates compress to a single national schedule with Medicare-style adjusters (geography, quality, teaching status)."
+    source: "WP p.29-33"
+  provider_opt_out:
+    value: "Providers may opt out for a year, bill patients directly at ~2-3x Medicare, no private insurance for those services. Opt-out share of physicians: 0.7% (Opt1), 1.3% (Opt2), 1.8% (Opt3), 1.3% (Opt4), 1.3% (Opt5); other providers: 0.7, 0.8, 1.2, 1.1, 1.1 percent. Hospitals and LTSS providers treated as in-system."
+    spending_outside_system_bn_range: "47 to 124 (ECON p.8, citing WP Exh 13-1)"
+    source: "WP p.38, p.76-77 incl. fn57; ECON p.8, p.9 fn15"
+  administration:
+    value: "Administered like Medicare FFS, contracted claims processing; utilization management and fraud detection only to extent of Medicare FFS (less than private insurance). Payer admin share of spending: private insurance 12%, Medicare overall 8%, Medicare FFS 2% (2.3%), Medicaid/CHIP 8%, other payers 15% under current law; single payer 1.5%-1.8% of spending."
+    source: "WP p.78, p.145-146"
+  supplemental_payments:
+    value: "DSH, bad-debt and safety-net local grants eliminated; GME and new-technology add-ons retained."
+    source: "WP p.37"
+  capital:
+    value: "Providers' structures/equipment continue to be privately financed; medical-sector investment held at $300B in 2030 under current law and all options."
+    source: "WP p.37, p.126"
+  state_and_local:
+    medicaid_chip_state_spending_reduction_bn: {opt1_to_4: 279, opt1_to_4_pct: 73, opt5: 384, opt5_pct: 100, source: "WP p.127"}
+    maintenance_of_effort: "Opt 1-4: states keep LTSS spending at least at current-law level through Medicaid (Medicaid LTSS $262B in 2030, federal $157B)."
+    source: "WP p.28 fn6, p.109"
+  demand_supply_method:
+    summary: >
+      Supply, not demand, determines quantity delivered for hospital, physician/clinical, and other services
+      (demand exceeds supply under every option). Drugs (all options) and LTSS (Opt 5 only) are assumed supply-unconstrained.
+      Unmet demand is not rationed by any explicit mechanism in the options.
+    source: "WP p.15, p.73-74, p.133"
+    demand_side:
+      semielasticity_of_demand_per_pp_oop_share: {hospital: -1.1, physician_clinical: -1.5, rx: -1.7, other_services: -1.3, source: "WP p.59, Exh 5-1 (RAND HIE less ~15%)"}
+      institutionalized_multiplier: {value: 0.5, source: "WP p.59 note"}
+      uninsured_gain_coverage_zero_cost_sharing_demand_increase_pct: {hospital: 37, physician_clinical: 40, rx: 32, other: 41, source: "WP p.62, Exh 5-2 (Oregon HIE 50% weight; 20% lower for undocumented)"}
+      fewer_utilization_restrictions_increase_pct_by_prior_coverage:
+        medicare_ffs: {medical_supply: 0, medical_demand: 0, rx_demand: 6}
+        medicare_advantage: {medical_supply: 5, medical_demand: 5, rx_demand: 6}
+        employer_insurance: {medical_supply: 2.5, medical_demand: 2.5, rx_demand: 4}
+        individual_insurance: {medical_supply: 5, medical_demand: 5, rx_demand: 6}
+        medicaid_chip: {medical_supply: 5, medical_demand: 5, rx_demand: 10}
+        uninsured: {medical_supply: 5, medical_demand: 5, rx_demand: 10}
+        undocumented_insured: {medical_supply: 2, medical_demand: 2, rx_demand: 3}
+        undocumented_uninsured: {medical_supply: 4, medical_demand: 4, rx_demand: 8}
+        split_rule: "Effect split 50/50 between patient demand and provider supply for medical services; 100% demand for drugs."
+        source: "WP p.63-66, Exh 6-1"
+    supply_side:
+      point_elasticity_of_supply_wrt_payment_rate: {hospital: 0.20, physician_clinical: 0.45, rx: 0.0, other_services: 0.45, opt_out_providers: 0.23, source: "WP p.53, Exh 4-2; WP p.77 fn58"}
+      supply_response_to_10pct_payment_cut_pct: {hospital: -2.0, physician_clinical: -4.5, rx: 0, other_services: -4.5, source: "WP p.53, Exh 4-2"}
+      supply_response_is: "symmetric and uniform across providers (depends only on the change in the AVERAGE rate, not on winners/losers)"
+      provider_admin_cost_shares_of_net_revenue_current_law_pct: {hospital: 19, physician_clinical: 15, other_services: 9, source: "WP p.69"}
+      provider_admin_cost_shares_single_payer_pct: {hospital: 12, physician_clinical: 9, other_services: 6, source: "WP p.69"}
+      provider_admin_spending_reduction_pct: {hospital: 35, physician_clinical: 40, other_services: 33, source: "WP p.69"}
+      clinician_time_on_admin_current_law_pct: {physicians: 10, nurses: 23, source: "WP p.72"}
+      clinician_admin_time_reduction_pct: {physicians: 48, nurses: 80, source: "WP p.72"}
+      value_of_freed_clinician_time_per_clinician_usd: {physician_2025: 10700, nurse_practitioner_2020: 20800, registered_nurse_2020: 13900, licensed_practical_nurse_2020: 9000, source: "WP p.72-73"}
+      freed_time_total_value_2030_bn: {physicians: {higher_rates: 12, lower_rates: 11}, nurses: {higher_rates: 51, lower_rates: 45}, other_services: {higher_rates: 9, lower_rates: 8}, source: "WP p.72-73"}
+      provider_response_to_residual_unmet_demand_pct_of_initial_gap_closed: {hospital: 15, physician_clinical: 20, other_services: 20, source: "WP p.74"}
+      supply_response_to_payment_rates_before_and_after_provider_admin_savings_pct:
+        lower_rate_scenario_opt2_3:
+          rate_vs_current_law_pct: {hospital: 87, physician_clinical: 93, rx: 72, other_services: 92}
+          supply_change_before_admin_savings: {hospital: -2.6, physician_clinical: -3.3, rx: 0, other_services: -3.8}
+          supply_change_after_admin_savings: {hospital: -1.6, physician_clinical: -0.8, rx: 0, other_services: -2.7}
+        higher_rate_scenario_opt1_4_5:
+          rate_vs_current_law_pct: {hospital: 100, physician_clinical: 100, rx: 94, other_services: 92}
+          supply_change_before_admin_savings: {hospital: 0.0, physician_clinical: 0.2, rx: 0, other_services: -3.8}
+          supply_change_after_admin_savings: {hospital: 1.6, physician_clinical: 3.2, rx: 0, other_services: -2.7}
+        source: "WP p.71, Exh 6-2"
+      workforce_and_closures_assessment:
+        value: >
+          Qualitative only. Some physicians/nurses might retire or cut hours under lower rates; CBO expects their services to be
+          replaced by new graduates and NPs/PAs. Hospitals might cut amenities, consolidate services, reduce staffing and capital
+          spending; some might close or merge, but CBO "does not anticipate major waves of hospital closures" because many
+          low-margin (low-income-area) hospitals would be paid MORE and bad debt falls. Physician supply barriers (residency
+          caps, licensure, scope-of-practice) mean few new doctors by 2030. No headcount or closure number is reported.
+        source: "WP p.54-55, p.159-160; ECON p.26"
+      practice_pattern_response_to_congestion: "Shorter visits, fewer follow-ups, shift to NPs/PAs, retail clinics, urgent care, team care, less-intensive care; formal/informal guidelines may emerge."
+      practice_pattern_source: "WP p.74, p.160"
+    unmet_demand_definition: "Amount of extra care people would obtain if supplied, given what they pay; not a clinical-need measure. Overall access (use) and unmet demand both rise."
+    unmet_demand_source: "WP p.16"
+
+options:
+  opt1:
+    label: "Higher payment rates, higher cost sharing, no LTSS"
+    design:
+      provider_payment_rates_2030:
+        hospital_pct_of_medicare_ffs: {value: 142, source: "WP p.30, p.49, Exh 4-1"}
+        hospital_pct_of_all_payer_weighted_avg_current_law: {value: 100, source: "WP p.49, Exh 4-1"}
+        hospital_pct_of_private_insurance_current_law: {value: 58, source: "WP p.30"}
+        hospital_pct_of_medicaid_current_law: {value: 159, source: "WP p.49, Exh 4-1"}
+        physician_clinical_pct_of_medicare_ffs: {value: 120, source: "WP p.31, Exh 4-1"}
+        physician_clinical_pct_of_all_payer_weighted_avg_current_law: {value: 100, source: "WP p.49, Exh 4-1"}
+        physician_clinical_pct_of_private_insurance_current_law: {value: 75, source: "WP p.31"}
+        physician_clinical_pct_of_medicaid_current_law: {value: 150, source: "WP p.49, Exh 4-1"}
+        other_services_pct_of_medicare_ffs: {value: 100, source: "WP p.36"}
+        other_services_pct_of_all_payer_weighted_avg: {value: 92, source: "WP p.36, Exh 4-1"}
+        other_services_pct_of_private_insurance: {value: 72, source: "WP p.36"}
+        rate_growth_2025_2030: "Hospital: input prices less MFP +0.5pp/yr = 2.8%/yr nominal. Physician/clinical: input prices less MFP -0.5pp/yr = 1.6%/yr. Other services +0.5%/yr. Same after 2030."
+        rate_growth_source: "WP p.30, p.36"
+        payment_rates_2025_start_pct_of_medicare: {hospital: 139, physician_clinical: 115, other_services: 107, source: "WP p.30"}
+      rx_prices:
+        existing_brand_price_rule: "2025 price = projected all-payer weighted-average net price; then grows at CPI-U + 4 percentage points/yr"
+        avg_price_2025_vs_current_law_pct: {value: 0, source: "WP p.34"}
+        avg_price_2030_existing_drugs_vs_current_law_pct: {value: -7, source: "WP p.34"}
+        all_payer_avg_price_2030_vs_current_law_pct: {value: -6, source: "WP p.51"}
+        rx_price_2030_pct_of_medicare_current_law: {value: 90, source: "WP p.49, Exh 4-1"}
+        new_drug_launch_price: "price growth constrained; about 2% below current-law avg for post-2025 brands in 2030"
+        source: "WP p.33-35"
+      cost_sharing:
+        description: "Income <150% FPL: zero. Others: 7.5% of total cost of medical services and retail Rx on average (about one-third below average current-law cost sharing in WP p.37; 'three-quarters' in WP p.9 - inconsistent wording in source); preventive services exempt; annual OOP cap."
+        oop_share_of_covered_spending_pct: {value: 5, source: "WP p.9"}
+        oop_share_uninsured_group_current_law_to_option_pct: {insured: "9 -> 5", uninsured: "38 -> 5", source: "WP p.62, Exh 5-3"}
+        source: "WP p.9, p.37"
+      ltss: "Not covered; Medicaid continues LTSS only (federal $157B in 2030); states maintain effort."
+      dental_vision_hearing: true
+      undocumented_covered: true
+      admin_cost_rate:
+        single_payer_admin_bn: {value: 73.1, source: "WP p.147, Exh 14-1"}
+        single_payer_admin_pct_of_spending: "1.5-1.8 across options (opt 1-4 about 1.5-1.6)"
+        source_pct: "WP p.146"
+        provider_admin_reduction_pct: {hospital: 35, physician_clinical: 40, other_services: 33, source: "WP p.69"}
+      demand_supply_handling: "Quantity delivered = supply. Unmet-demand gap smallest of five options."
+      provider_optout_pct: {physicians: 0.7, other_providers: 0.7, source: "WP p.77 fn57"}
+    results_2030:
+      federal:
+        net_subsidies_bn: {value: 4916, source: "WP p.110, Exh 9-1"}
+        change_vs_current_law_bn: {value: 2097, source: "WP p.12, Exh 1-1"}
+        change_pct_gdp: {value: 6.8, source: "ECON p.45, Table 3 (health spending +6.8% of GDP; govt revenue +1.0)"}
+        single_payer_system_spending_bn: {value: 4751, source: "WP p.110, Exh 9-1"}
+        residual_medicaid_chip_federal_bn: {value: 157, source: "WP p.110"}
+        share_of_nhe_financed_federal_pct_incl_discretionary: {value: 80, source: "WP p.124, Exh 11-3"}
+        discretionary_federal_health_bn: {current_law: 312, option: 240, source: "WP p.110"}
+      nhe:
+        total_bn: {value: 6473, source: "WP p.121, Exh 11-1"}
+        change_bn: {value: -158, source: "WP p.12, Exh 1-1"}
+        change_pct: {value: -2, source: "WP p.121"}
+        nhe_pct_gdp: {value: 21, source: "WP p.121"}
+        decomposition_bn:
+          from_payment_rates: -67
+          from_increased_use_of_care: 321
+          from_payer_admin_reduction: -411
+          source: "WP p.12, Exh 1-1; p.122, Exh 11-2"
+        financed_by_single_payer_bn: {value: 4751, pct: 73, source: "WP p.121"}
+      personal_health_care_spending_bn:
+        hospital: 2355
+        physician_clinical: 1547
+        prescription_drugs: 602
+        ltss: 425
+        other_services: 986
+        total: 5915
+        total_pct_change_vs_current_law: 4
+        pct_change_by_category: {hospital: 6, physician_clinical: 9, rx: 5, ltss: 0, other: -4}
+        source: "WP p.129, Exh 11-4"
+      spending_change_from_payment_rates_pct:
+        hospital: 0
+        physician_clinical: 2
+        rx: -6
+        ltss: 0
+        other_services: -5
+        all_personal_health_care: -1
+        source: "WP p.131, Exh 12-1"
+      spending_change_from_use_of_care_pct:
+        hospital: 6
+        physician_clinical: 8
+        rx: 12
+        ltss: 0
+        other_services: 2
+        all_personal_health_care: 6
+        source: "WP p.131, Exh 12-1"
+      utilization:
+        demand_increase_total_pct: {value: 6.9, bn: 388, source: "WP p.134, Exh 12-2"}
+        demand_components_pct: {lower_oop_insured: 3.6, newly_insured: 0.9, fewer_restrictions: 2.5}
+        demand_components_bn: {lower_oop_insured: 200, newly_insured: 48, fewer_restrictions: 140}
+        supply_increase_total_pct: {value: 5.7, bn: 321, source: "WP p.134-135, Exh 12-2"}
+        supply_components_pct:
+          payment_rate_and_supplemental_payment_change: -0.5
+          reduced_provider_admin_spending_staff_equipment: 1.4
+          reduced_clinician_admin_time: 1.3
+          fewer_restrictions: 2.0
+          rx_demand_met: 1.2
+          ltss: 0
+          provider_response_to_initial_gap: 0.3
+          optout_providers_additional_care: 0.1
+        supply_components_bn:
+          payment_rate_and_supplemental_payment_change: -27
+          reduced_provider_admin_spending_staff_equipment: 79
+          reduced_clinician_admin_time: 72
+          fewer_restrictions: 110
+          rx_demand_met: 65
+          ltss: 0
+          provider_response_to_initial_gap: 17
+          optout_providers_additional_care: 6
+          initial_supply_estimate: 298
+        unmet_demand_increase_pp: {value: 1.2, bn: 68, source: "WP p.134-135, Exh 12-2; rounded to 1 in WP p.16"}
+        initial_gap_pp_before_provider_response: {value: 1.6, bn: 90}
+        unmet_share_of_demand_increase_pct: {value: 17, source: "WP p.137"}
+        current_law_quantity_at_option_prices_bn: {value: 5595, source: "WP p.134"}
+      payments_to_providers_by_type:
+        note: "See personal_health_care_spending_bn; rate changes in common_design and spending_change_from_payment_rates_pct. Nominal revenue by type is the product of price (rate) and quantity (supply) effects."
+      admin_costs:
+        payer_admin_reduction_bn: {value: -411, source: "WP p.122"}
+        single_payer_admin_spending_bn: {value: 73.1, source: "WP p.147, Exh 14-1"}
+        medicare_ffs_admin_current_law_bn: {value: 14.7, source: "WP p.147, Exh 14-1"}
+        payer_plus_provider_admin_reduction_pct_gdp: {value: 1.8, bn_range_all_options: "533 to 562", source: "ECON p.14, Table 5 (p.46)"}
+      household:
+        oop_total_bn: {value: 579, change_bn: -142, change_pct: -20, per_capita_usd: 1655, source: "WP p.142, Exh 13-1"}
+        oop_by_type_bn: {covered_services: 240, optout_services: 57, noncovered_services: 282, source: "WP p.142"}
+        oop_by_service_bn: {hospital: 108, physician_clinical: 129, rx: 30, ltss: 139, other: 173, source: "WP p.142"}
+        oop_plus_premiums_change_pct: {value: -35.2, source: "ECON p.46, Table 4"}
+        oop_plus_premiums_change_bn_DERIVED: {value: -568, basis: "-35.2% x 5.2% of $31,022B (ECON Table 2); approximate", source: "DERIVED"}
+      employer:
+        premiums: "Employer-sponsored health spending eliminated (private insurance $2,137B -> $6B); employers' savings assumed 100% passed to taxable wages (ECON p.13, p.21); employment-based federal tax subsidy $574B eliminated (WP p.110)."
+      uninsured: {count_m: "approx. 2 (undocumented non-enrollees); ~99% insured vs 31M (9%) under current law", source: "WP p.13, p.119"}
+    macro:
+      gdp_pct_vs_benchmark: {y2021: 0.4, y2025: 0.6, y2030: 1.1, source: "ECON p.47, Table 6"}
+      economywide_productivity_pct: {y2021: 1.6, y2025: 1.7, y2030: 1.8, source: "ECON p.47, Table 6"}
+      after_tax_wage_rate_pct: {y2021: 10.5, y2025: 10.5, y2030: 11.5, source: "ECON p.47, Table 6"}
+      nonhealth_consumption_per_capita_pct: {y2021: 10.1, y2025: 10.6, y2030: 11.3, source: "ECON p.47, Table 6"}
+      avg_labor_productivity_pct: {y2021: 1.0, y2025: 1.2, y2030: 1.3, source: "ECON p.47, Table 6"}
+      after_tax_return_on_wealth_pp: {y2021: 0.0, y2025: 0.0, y2030: 0.0, source: "ECON p.47, Table 6"}
+      capital_stock_pct: {y2021: 0.0, y2025: 0.8, y2030: 1.4, source: "ECON p.47, Table 6"}
+      hours_worked_per_capita_pct: {y2021: -3.2, y2025: -3.6, y2030: -3.6, source: "ECON p.47, Table 6"}
+      output_per_hour_pct: {y2021: 1.0, y2025: 1.0, y2030: 1.0, source: "ECON p.47, Table 6"}
+      effective_labor_pct: {y2021: -2.2, y2025: -2.3, y2030: -2.1, source: "ECON p.47, Table 6 (column 'Labor')"}
+      population_pct: {y2021: 0.0, y2025: 0.1, y2030: 0.1, source: "ECON p.47, Table 6"}
+      gdp_expenditure_side_pct_of_baseline_gdp_2030: {real_gdp: 1.1, consumption_nonhealth: 6.3, households_health_expenses: -3.3, real_health_utilization: 1.0, investment: 0.8, other_resources: 2.8, govt_revenue: 1.0, govt_health_spending: 6.8, govt_noninvestment_purchases: -5.7, source: "ECON p.45, Table 3 (column headers partly ambiguous in text extraction)"}
+      lifetime_hours_change_pct_by_birth_cohort_1980_1999: {bottom_third: -4.0, middle_third: -2.2, upper_third: -1.9, source: "ECON p.48, Table 7"}
+      lifetime_nonhealth_consumption_change_pct_by_birth_cohort_1980_1999: {bottom_third: 18.6, middle_third: 12.7, upper_third: 9.0, source: "ECON p.49, Table 8"}
+      health_sector: "Not modeled as a sector (one-sector OLG model). Payment rate cuts negligible in this option; admin savings enter as TFP gain."
+      financing: "Not included. Approximate financed GDP effects only given for Options 2 and 5 (ECON p.50, Table 9). Federal subsidy increase of Option 1 (6.8% of GDP) sits between those two cases."
+
+  opt2:
+    label: "Lower payment rates, higher cost sharing, no LTSS"
+    design:
+      provider_payment_rates_2030:
+        hospital_pct_of_medicare_ffs: {value: 123, source: "WP p.30, p.49, Exh 4-1"}
+        hospital_pct_of_all_payer_weighted_avg_current_law: {value: 87, source: "WP p.49, Exh 4-1"}
+        hospital_pct_of_private_insurance_current_law: {value: 50, source: "WP p.30"}
+        hospital_pct_of_medicaid_current_law: {value: 138, source: "WP p.49, Exh 4-1"}
+        physician_clinical_pct_of_medicare_ffs: {value: 111, source: "WP p.31, Exh 4-1"}
+        physician_clinical_pct_of_all_payer_weighted_avg_current_law: {value: 93, source: "WP p.49, Exh 4-1"}
+        physician_clinical_pct_of_private_insurance_current_law: {value: 69, source: "WP p.31"}
+        physician_clinical_pct_of_medicaid_current_law: {value: 138, source: "WP p.49, Exh 4-1"}
+        other_services_pct_of_medicare_ffs: {value: 100, source: "WP p.36"}
+        other_services_pct_of_all_payer_weighted_avg: {value: 92, source: "WP p.36"}
+        other_services_pct_of_private_insurance: {value: 72, source: "WP p.36"}
+        rate_growth_2025_2030: "Hospital and physician/clinical rates FROZEN in nominal terms 2025-2030 (starting from 2025 all-payer average); other services +0.5%/yr."
+        rate_growth_source: "WP p.30, p.36"
+        payment_rates_2025_start_pct_of_medicare: {hospital: 139, physician_clinical: 115, other_services: 107, source: "WP p.30"}
+      rx_prices:
+        existing_brand_price_rule: "2025 price = average of Medicare Part D and Medicaid net prices; then grows at CPI-U"
+        avg_price_2025_vs_current_law_pct: {value: -16, source: "WP p.34"}
+        avg_price_2030_existing_drugs_vs_current_law_pct: {value: -30, source: "WP p.34"}
+        all_payer_avg_price_2030_vs_current_law_pct: {value: -28, source: "WP p.51"}
+        rx_price_2030_pct_of_medicare_current_law: {value: 69, source: "WP p.49, Exh 4-1"}
+        new_drug_launch_price: "about 11% below current-law average for post-2025 brands in 2030"
+        lifetime_global_revenue_new_drugs_pct: {value: -10, source: "WP p.171"}
+        source: "WP p.33-35, p.171"
+      cost_sharing: {same_as: opt1, oop_share_of_covered_spending_pct: 5, source: "WP p.9, p.23"}
+      ltss: "Not covered (Medicaid LTSS continues)."
+      dental_vision_hearing: true
+      undocumented_covered: true
+      admin_cost_rate:
+        single_payer_admin_bn: {value: 68.7, source: "WP p.147, Exh 14-1"}
+        provider_admin_reduction_pct: {hospital: 35, physician_clinical: 40, other_services: 33, source: "WP p.69"}
+      demand_supply_handling: "Quantity delivered = supply, which is cut by lower rates (-2.2%) and partly offset by admin savings."
+      provider_optout_pct: {physicians: 1.3, other_providers: 0.8, source: "WP p.77 fn57"}
+    results_2030:
+      federal:
+        net_subsidies_bn: {value: 4333, source: "WP p.110, Exh 9-1"}
+        change_vs_current_law_bn: {value: 1513, source: "WP p.12, Exh 1-1"}
+        change_pct_gdp: {value: 4.9, source: "ECON p.5, p.24, p.45 Table 3 (smallest of the five)"}
+        single_payer_system_spending_bn: {value: 4167, source: "WP p.110"}
+        share_of_nhe_financed_federal_pct_incl_discretionary: {value: 78, source: "WP p.124"}
+        discretionary_federal_health_bn: {current_law: 312, option: 240, source: "WP p.110"}
+      nhe:
+        total_bn: {value: 5888, source: "WP p.121, Exh 11-1"}
+        change_bn: {value: -743, source: "WP p.12"}
+        change_pct: {value: -11, source: "WP p.121"}
+        nhe_pct_gdp: {value: 19, source: "WP p.121"}
+        decomposition_bn:
+          from_payment_rates: -533
+          from_increased_use_of_care: 206
+          from_payer_admin_reduction: -416
+          source: "WP p.12, Exh 1-1; p.122, Exh 11-2"
+        financed_by_single_payer_bn: {value: 4167, pct: 71, source: "WP p.121"}
+      personal_health_care_spending_bn:
+        hospital: 2027
+        physician_clinical: 1424
+        prescription_drugs: 471
+        ltss: 425
+        other_services: 987
+        total: 5334
+        total_pct_change_vs_current_law: -6
+        pct_change_by_category: {hospital: -9, physician_clinical: 1, rx: -18, ltss: 0, other: -3}
+        source: "WP p.129, Exh 11-4"
+      spending_change_from_payment_rates_pct:
+        hospital: -12
+        physician_clinical: -4
+        rx: -27
+        ltss: 0
+        other_services: -5
+        all_personal_health_care: -9
+        source: "WP p.131, Exh 12-1"
+      spending_change_from_use_of_care_pct:
+        hospital: 3
+        physician_clinical: 5
+        rx: 13
+        ltss: 0
+        other_services: 2
+        all_personal_health_care: 4
+        source: "WP p.131, Exh 12-1"
+      utilization:
+        demand_increase_total_pct: {value: 7.3, bn: 372, source: "WP p.134, Exh 12-2"}
+        demand_components_pct: {lower_oop_insured: 4.0, newly_insured: 0.9, fewer_restrictions: 2.4}
+        demand_components_bn: {lower_oop_insured: 205, newly_insured: 45, fewer_restrictions: 123}
+        supply_increase_total_pct: {value: 4.0, bn: 206, source: "WP p.134-135, Exh 12-2"}
+        supply_components_pct:
+          payment_rate_and_supplemental_payment_change: -2.2
+          reduced_provider_admin_spending_staff_equipment: 1.1
+          reduced_clinician_admin_time: 1.3
+          fewer_restrictions: 1.9
+          rx_demand_met: 1.0
+          ltss: 0
+          provider_response_to_initial_gap: 0.7
+          optout_providers_additional_care: 0.2
+        supply_components_bn:
+          payment_rate_and_supplemental_payment_change: -114
+          reduced_provider_admin_spending_staff_equipment: 55
+          reduced_clinician_admin_time: 64
+          fewer_restrictions: 99
+          rx_demand_met: 53
+          ltss: 0
+          provider_response_to_initial_gap: 38
+          optout_providers_additional_care: 9
+          initial_supply_estimate: 158
+        unmet_demand_increase_pp: {value: 3.2, bn: 166, source: "WP p.134-135, Exh 12-2"}
+        initial_gap_pp_before_provider_response: {value: 4.2, bn: 214}
+        unmet_share_of_demand_increase_pct_DERIVED: {value: 45, basis: "166/372", source: "DERIVED from WP Exh 12-2"}
+        current_law_quantity_at_option_prices_bn: {value: 5129, source: "WP p.134"}
+      payments_to_providers_by_type:
+        note: "Hospital nominal spending -9%, drugs -18% vs current law; physicians +1% (volume/mix offsets rate cut). Hospital rate cut 13% vs all-payer average; per-provider cuts much larger for high-private-share hospitals (private rates ~245% of Medicare in 2030 vs 123% here)."
+      admin_costs:
+        payer_admin_reduction_bn: {value: -416, source: "WP p.122"}
+        single_payer_admin_spending_bn: {value: 68.7, source: "WP p.147"}
+        payer_plus_provider_admin_reduction_pct_gdp: {value: 1.7, bn_range_all_options: "533 to 562", source: "ECON p.46, Table 5"}
+      household:
+        oop_total_bn: {value: 577, change_bn: -144, change_pct: -20, per_capita_usd: 1650, source: "WP p.142, Exh 13-1"}
+        oop_by_type_bn: {covered_services: 211, optout_services: 85, noncovered_services: 282, source: "WP p.142"}
+        oop_plus_premiums_change_pct: {value: -35.4, source: "ECON p.46, Table 4"}
+        oop_plus_premiums_change_bn_DERIVED: {value: -571, basis: "-35.4% x 5.2% of $31,022B", source: "DERIVED"}
+      employer:
+        premiums: "Same as Opt 1: employer coverage eliminated, savings to wages."
+      uninsured: {count_m: "approx. 2", source: "WP p.13"}
+    macro:
+      gdp_pct_vs_benchmark: {y2021: 0.4, y2025: 0.9, y2030: 1.8, source: "ECON p.47, Table 6"}
+      economywide_productivity_pct: {y2021: 1.7, y2025: 1.7, y2030: 1.7, source: "ECON p.47, Table 6"}
+      after_tax_wage_rate_pct: {y2021: 10.5, y2025: 10.4, y2030: 11.4, source: "ECON p.47, Table 6"}
+      nonhealth_consumption_per_capita_pct: {y2021: 10.2, y2025: 10.7, y2030: 11.4, source: "ECON p.47, Table 6"}
+      avg_labor_productivity_pct: {y2021: 1.1, y2025: 1.7, y2030: 2.6, source: "ECON p.47, Table 6"}
+      after_tax_return_on_wealth_pp: {y2021: 0.0, y2025: 0.0, y2030: 0.0, source: "ECON p.47, Table 6"}
+      capital_stock_pct: {y2021: 0.0, y2025: 0.8, y2030: 1.5, source: "ECON p.47, Table 6"}
+      hours_worked_per_capita_pct: {y2021: -3.2, y2025: -3.6, y2030: -3.6, source: "ECON p.47, Table 6"}
+      output_per_hour_pct: {y2021: 1.0, y2025: 1.0, y2030: 1.1, source: "ECON p.47, Table 6"}
+      effective_labor_pct: {y2021: -2.1, y2025: -1.9, y2030: -0.9, source: "ECON p.47, Table 6"}
+      population_pct: {y2021: 0.0, y2025: 0.1, y2030: 0.1, source: "ECON p.47, Table 6"}
+      gdp_expenditure_side_pct_of_baseline_gdp_2030: {real_gdp: 1.8, consumption_nonhealth: 6.4, households_health_expenses: -3.3, real_health_utilization: 0.7, investment: 1.0, other_resources: 2.3, govt_revenue: 1.1, govt_health_spending: 4.9, govt_noninvestment_purchases: -3.9, source: "ECON p.45, Table 3 (column headers partly ambiguous in text extraction)"}
+      gdp_decomposition_pp_2030: {total: 1.4, note: "ECON text says GDP 1.4% higher; Table 6 says 1.8%", allocation_of_compensation_to_wages: 1.2, oop_and_premium_reduction: -3.0, admin_cost_reduction: 2.4, payment_rate_reduction: 0.9, health_outcomes: 0.5, source: "ECON p.23, Fig 11 (components sum to 2.0; the 1.4 vs 1.8 mismatch is unresolved in the source)"}
+      nonhealth_consumption_decomposition_pp_2030: {allocation_of_compensation: 5.2, oop_and_premium_reduction: 4.0, admin_costs: 1.9, payment_rates: 0.2, health: -0.1, total: 11.3, source: "ECON p.23, Fig 12"}
+      health_sector_wages_and_productivity: >
+        Payment-rate cuts (NHE reduction $508-530B in 2030) are split 50/50 between lower wages (health sector and supply chain) and higher
+        health-sector productivity in the short run; wage effect decays as labor markets adjust, leaving productivity only.
+        In 2030 Opt 2 and 3 show average labor productivity +2.6% and +2.8% (vs +1.3% for Opt 1). Rate cuts phased in 2021-2025.
+        source: "ECON p.14, p.17, p.21, p.23"
+      lifetime_hours_change_pct_by_birth_cohort_1980_1999: {bottom_third: -4.0, middle_third: -2.3, upper_third: -2.0, source: "ECON p.48, Table 7"}
+      financing:
+        gdp_pct_2030_single_payer_alone: 1.8
+        gdp_pct_2030_with_labor_tax: -1.4
+        gdp_pct_2030_with_flat_income_tax: -1.2
+        gdp_pct_2030_with_progressive_income_tax: -2.8
+        nonhealth_consumption_per_capita_pct_alone: 11.4
+        nonhealth_consumption_with_labor_tax: 2.3
+        nonhealth_consumption_with_flat_income_tax: 3.1
+        nonhealth_consumption_with_progressive_income_tax: 2.5
+        financing_only_effect_gdp_pct: {labor_tax: -3.2, flat_income_tax: -3.0, progressive_income_tax: -4.5}
+        financing_only_effect_consumption_pct: {labor_tax: -9.1, flat_income_tax: -8.3, progressive_income_tax: -8.9}
+        method: "Sum of single-payer effect (ECON) and CBO's 5%-of-GDP revenue-increase financing results (Nelson & Phillips 2021, WP 2021-03); effects approximately additive."
+        source: "ECON p.50, Table 9; p.5-6; p.24"
+
+  opt3:
+    label: "Lower payment rates, lower cost sharing, no LTSS"
+    design:
+      provider_payment_rates_2030:
+        hospital_pct_of_medicare_ffs: {value: 123, source: "WP p.30, p.39, Exh 4-1"}
+        hospital_pct_of_all_payer_weighted_avg_current_law: {value: 87, source: "WP p.49"}
+        physician_clinical_pct_of_medicare_ffs: {value: 111, source: "WP p.31"}
+        physician_clinical_pct_of_all_payer_weighted_avg_current_law: {value: 93, source: "WP p.49"}
+        other_services_pct_of_medicare_ffs: {value: 100, source: "WP p.36"}
+        rate_growth_2025_2030: "Hospital and physician/clinical frozen nominal 2025-2030; other +0.5%/yr."
+        rate_growth_source: "WP p.30, p.36"
+      rx_prices:
+        existing_brand_price_rule: "same as Opt 2 (avg of Part D and Medicaid 2025; CPI-U growth)"
+        all_payer_avg_price_2030_vs_current_law_pct: {value: -28, source: "WP p.51"}
+        rx_price_2030_pct_of_medicare_current_law: {value: 69, source: "WP p.49"}
+      cost_sharing:
+        description: "No cost sharing for any medical service. Rx: low income (<150% FPL) pay nothing; others about 3% of drug cost (average). Annual OOP cap. OOP about 2% of retail Rx spending."
+        source: "WP p.10, p.38"
+      ltss: "Not covered (Medicaid LTSS continues)."
+      dental_vision_hearing: true
+      undocumented_covered: true
+      admin_cost_rate:
+        single_payer_admin_bn: {value: 70.7, source: "WP p.147, Exh 14-1"}
+      demand_supply_handling: "Largest demand-supply gap of the five options (supply cut by low rates; demand up by zero cost sharing)."
+      provider_optout_pct: {physicians: 1.8, other_providers: 1.2, source: "WP p.77 fn57"}
+    results_2030:
+      federal:
+        net_subsidies_bn: {value: 4588, source: "WP p.110, Exh 9-1"}
+        change_vs_current_law_bn: {value: 1769, source: "WP p.12"}
+        change_pct_gdp_DERIVED: {value: 5.7, source: "ECON p.45, Table 3 health spending 5.7% of GDP"}
+        single_payer_system_spending_bn: {value: 4423, source: "WP p.110"}
+        share_of_nhe_financed_federal_pct_incl_discretionary: {value: 81, source: "WP p.124"}
+      nhe:
+        total_bn: {value: 5981, source: "WP p.121"}
+        change_bn: {value: -650, source: "WP p.12"}
+        change_pct: {value: -10, source: "WP p.121"}
+        nhe_pct_gdp: {value: 19, source: "WP p.121"}
+        decomposition_bn:
+          from_payment_rates: -508
+          from_increased_use_of_care: 272
+          from_payer_admin_reduction: -414
+          source: "WP p.12; p.122"
+        financed_by_single_payer_bn: {value: 4423, pct: 74, source: "WP p.121"}
+      personal_health_care_spending_bn:
+        hospital: 2039
+        physician_clinical: 1457
+        prescription_drugs: 499
+        ltss: 425
+        other_services: 1006
+        total: 5426
+        total_pct_change_vs_current_law: -4
+        pct_change_by_category: {hospital: -8, physician_clinical: 3, rx: -13, ltss: 0, other: -2}
+        source: "WP p.129, Exh 11-4"
+      spending_change_from_payment_rates_pct:
+        hospital: -12
+        physician_clinical: -3
+        rx: -27
+        ltss: 0
+        other_services: -4
+        all_personal_health_care: -9
+        source: "WP p.131, Exh 12-1"
+      spending_change_from_use_of_care_pct:
+        hospital: 4
+        physician_clinical: 6
+        rx: 19
+        ltss: 0
+        other_services: 3
+        all_personal_health_care: 5
+        source: "WP p.131, Exh 12-1"
+      utilization:
+        demand_increase_total_pct: {value: 11.5, bn: 591, source: "WP p.134, Exh 12-2"}
+        demand_components_pct: {lower_oop_insured: 8.0, newly_insured: 1.1, fewer_restrictions: 2.4}
+        demand_components_bn: {lower_oop_insured: 412, newly_insured: 56, fewer_restrictions: 123}
+        supply_increase_total_pct: {value: 5.3, bn: 272, source: "WP p.134-135, Exh 12-2"}
+        supply_components_pct:
+          payment_rate_and_supplemental_payment_change: -2.2
+          reduced_provider_admin_spending_staff_equipment: 1.1
+          reduced_clinician_admin_time: 1.2
+          fewer_restrictions: 1.9
+          rx_demand_met: 1.6
+          ltss: 0
+          provider_response_to_initial_gap: 1.4
+          optout_providers_additional_care: 0.2
+        supply_components_bn:
+          payment_rate_and_supplemental_payment_change: -114
+          reduced_provider_admin_spending_staff_equipment: 55
+          reduced_clinician_admin_time: 64
+          fewer_restrictions: 99
+          rx_demand_met: 81
+          ltss: 0
+          provider_response_to_initial_gap: 73
+          optout_providers_additional_care: 13
+          initial_supply_estimate: 186
+        unmet_demand_increase_pp: {value: 6.2, bn: 319, source: "WP p.134-135, Exh 12-2 (largest)"}
+        initial_gap_pp_before_provider_response: {value: 7.9, bn: 405}
+        unmet_share_of_demand_increase_pct: {value: 54, source: "WP p.137"}
+        current_law_quantity_at_option_prices_bn: {value: 5154, source: "WP p.134"}
+      payments_to_providers_by_type:
+        note: "Hospital -8%, drugs -13%, other -2%, physician +3% nominal vs current law."
+      admin_costs:
+        payer_admin_reduction_bn: {value: -414, source: "WP p.122"}
+        single_payer_admin_bn: {value: 70.7, source: "WP p.147"}
+        payer_plus_provider_admin_reduction_pct_gdp: {value: 1.7, source: "ECON p.46, Table 5"}
+      household:
+        oop_total_bn: {value: 415, change_bn: -306, change_pct: -42, per_capita_usd: 1187, source: "WP p.142, Exh 13-1"}
+        oop_by_type_bn: {covered_services: 10, optout_services: 124, noncovered_services: 282, source: "WP p.142"}
+        oop_plus_premiums_change_pct: {value: -53.5, source: "ECON p.46, Table 4"}
+        oop_plus_premiums_change_bn_DERIVED: {value: -863, basis: "-53.5% x 5.2% of $31,022B", source: "DERIVED"}
+      employer:
+        premiums: "Same as Opt 1."
+      uninsured: {count_m: "approx. 2", source: "WP p.13"}
+    macro:
+      gdp_pct_vs_benchmark: {y2021: -0.2, y2025: 0.2, y2030: 1.1, source: "ECON p.47, Table 6"}
+      economywide_productivity_pct: {y2021: 1.7, y2025: 1.7, y2030: 1.7, source: "ECON p.47, Table 6"}
+      after_tax_wage_rate_pct: {y2021: 11.1, y2025: 10.9, y2030: 11.7, source: "ECON p.47, Table 6"}
+      nonhealth_consumption_per_capita_pct: {y2021: 10.7, y2025: 11.0, y2030: 11.7, source: "ECON p.47, Table 6"}
+      avg_labor_productivity_pct: {y2021: 1.2, y2025: 1.9, y2030: 2.8, source: "ECON p.47, Table 6"}
+      after_tax_return_on_wealth_pp: {y2021: 0.0, y2025: 0.0, y2030: 0.0, source: "ECON p.47, Table 6"}
+      capital_stock_pct: {y2021: 0.0, y2025: 0.5, y2030: 1.0, source: "ECON p.47, Table 6"}
+      hours_worked_per_capita_pct: {y2021: -4.3, y2025: -4.7, y2030: -4.6, source: "ECON p.47, Table 6"}
+      output_per_hour_pct: {y2021: 1.0, y2025: 1.1, y2030: 1.1, source: "ECON p.47, Table 6"}
+      effective_labor_pct: {y2021: -3.1, y2025: -2.9, y2030: -1.9, source: "ECON p.47, Table 6"}
+      population_pct: {y2021: 0.0, y2025: 0.1, y2030: 0.1, source: "ECON p.47, Table 6"}
+      gdp_expenditure_side_pct_of_baseline_gdp_2030: {real_gdp: 1.1, consumption_nonhealth: 6.6, households_health_expenses: -3.8, real_health_utilization: 0.9, investment: 0.8, other_resources: 2.5, govt_revenue: 0.9, govt_health_spending: 5.7, govt_noninvestment_purchases: -4.8, source: "ECON p.45, Table 3"}
+      lifetime_hours_change_pct_by_birth_cohort_1980_1999: {bottom_third: -4.6, middle_third: -3.5, upper_third: -2.6, source: "ECON p.48, Table 7"}
+      health_sector: "Same treatment as Opt 2 (50/50 wage cut vs productivity gain)."
+      financing: "Not separately reported; bracketed by Opt 2 and Opt 5 Table 9 cases (federal subsidy increase 5.7% of GDP)."
+
+  opt4:
+    label: "Higher payment rates, lower cost sharing, no LTSS"
+    design:
+      provider_payment_rates_2030:
+        hospital_pct_of_medicare_ffs: {value: 142, source: "WP p.30, Exh 4-1"}
+        hospital_pct_of_all_payer_weighted_avg_current_law: {value: 100, source: "WP p.49"}
+        physician_clinical_pct_of_medicare_ffs: {value: 120, source: "WP p.31"}
+        physician_clinical_pct_of_all_payer_weighted_avg_current_law: {value: 100, source: "WP p.49"}
+        other_services_pct_of_medicare_ffs: {value: 100, source: "WP p.36"}
+        rate_growth_2025_2030: "Same as Opt 1 (hospital +2.8%/yr, physician +1.6%/yr)."
+        rate_growth_source: "WP p.30"
+      rx_prices:
+        existing_brand_price_rule: "same as Opt 1 (CPI-U + 4pp)"
+        all_payer_avg_price_2030_vs_current_law_pct: {value: -6, source: "WP p.51"}
+        rx_price_2030_pct_of_medicare_current_law: {value: 90, source: "WP p.49"}
+      cost_sharing: {same_as: opt3, source: "WP p.10, p.38"}
+      ltss: "Not covered (Medicaid LTSS continues)."
+      dental_vision_hearing: true
+      undocumented_covered: true
+      admin_cost_rate:
+        single_payer_admin_bn: {value: 75.5, source: "WP p.147, Exh 14-1"}
+      demand_supply_handling: "Large gap (4.5pp) because zero cost sharing is not matched by lower-rate supply cuts."
+      provider_optout_pct: {physicians: 1.3, other_providers: 1.1, source: "WP p.77 fn57"}
+    results_2030:
+      federal:
+        net_subsidies_bn: {value: 5217, source: "WP p.110, Exh 9-1"}
+        change_vs_current_law_bn: {value: 2397, source: "WP p.12"}
+        change_pct_gdp_DERIVED: {value: 7.7, source: "ECON p.45, Table 3 health spending 7.7% of GDP"}
+        single_payer_system_spending_bn: {value: 5051, source: "WP p.110"}
+        share_of_nhe_financed_federal_pct_incl_discretionary: {value: 83, source: "WP p.124"}
+      nhe:
+        total_bn: {value: 6589, source: "WP p.121"}
+        change_bn: {value: -42, source: "WP p.12"}
+        change_pct: {value: -1, source: "WP p.121"}
+        nhe_pct_gdp: {value: 21, source: "WP p.121"}
+        decomposition_bn:
+          from_payment_rates: -41
+          from_increased_use_of_care: 407
+          from_payer_admin_reduction: -409
+          source: "WP p.12; p.122"
+        financed_by_single_payer_bn: {value: 5051, pct: 77, source: "WP p.121"}
+      personal_health_care_spending_bn:
+        hospital: 2370
+        physician_clinical: 1584
+        prescription_drugs: 643
+        ltss: 425
+        other_services: 1006
+        total: 6028
+        total_pct_change_vs_current_law: 6
+        pct_change_by_category: {hospital: 6, physician_clinical: 12, rx: 12, ltss: 0, other: -2}
+        source: "WP p.129, Exh 11-4"
+      spending_change_from_payment_rates_pct:
+        hospital: 0
+        physician_clinical: 3
+        rx: -6
+        ltss: 0
+        other_services: -4
+        all_personal_health_care: -1
+        source: "WP p.131, Exh 12-1"
+      spending_change_from_use_of_care_pct:
+        hospital: 6
+        physician_clinical: 9
+        rx: 20
+        ltss: 0
+        other_services: 3
+        all_personal_health_care: 7
+        source: "WP p.131, Exh 12-1"
+      utilization:
+        demand_increase_total_pct: {value: 11.8, bn: 661, source: "WP p.134, Exh 12-2"}
+        demand_components_pct: {lower_oop_insured: 8.2, newly_insured: 1.1, fewer_restrictions: 2.5}
+        demand_components_bn: {lower_oop_insured: 459, newly_insured: 62, fewer_restrictions: 140}
+        supply_increase_total_pct: {value: 7.2, bn: 407, source: "WP p.134-135, Exh 12-2"}
+        supply_components_pct:
+          payment_rate_and_supplemental_payment_change: -0.5
+          reduced_provider_admin_spending_staff_equipment: 1.4
+          reduced_clinician_admin_time: 1.3
+          fewer_restrictions: 1.9
+          rx_demand_met: 1.9
+          ltss: 0
+          provider_response_to_initial_gap: 1.0
+          optout_providers_additional_care: 0.2
+        supply_components_bn:
+          payment_rate_and_supplemental_payment_change: -27
+          reduced_provider_admin_spending_staff_equipment: 79
+          reduced_clinician_admin_time: 72
+          fewer_restrictions: 110
+          rx_demand_met: 105
+          ltss: 0
+          provider_response_to_initial_gap: 58
+          optout_providers_additional_care: 10
+          initial_supply_estimate: 338
+        unmet_demand_increase_pp: {value: 4.5, bn: 254, source: "WP p.134-135, Exh 12-2"}
+        initial_gap_pp_before_provider_response: {value: 5.7, bn: 323}
+        unmet_share_of_demand_increase_pct_DERIVED: {value: 38, basis: "254/661", source: "DERIVED from WP Exh 12-2"}
+        current_law_quantity_at_option_prices_bn: {value: 5621, source: "WP p.134"}
+      payments_to_providers_by_type:
+        note: "Hospital +6%, physician +12%, drugs +12%, other -2% nominal vs current law."
+      admin_costs:
+        payer_admin_reduction_bn: {value: -409, source: "WP p.122"}
+        single_payer_admin_bn: {value: 75.5, source: "WP p.147"}
+        payer_plus_provider_admin_reduction_pct_gdp: {value: 1.8, source: "ECON p.46, Table 5"}
+      household:
+        oop_total_bn: {value: 394, change_bn: -327, change_pct: -45, per_capita_usd: 1126, source: "WP p.142, Exh 13-1"}
+        oop_by_type_bn: {covered_services: 13, optout_services: 99, noncovered_services: 282, source: "WP p.142"}
+        oop_plus_premiums_change_pct: {value: -55.9, source: "ECON p.46, Table 4"}
+        oop_plus_premiums_change_bn_DERIVED: {value: -902, basis: "-55.9% x 5.2% of $31,022B", source: "DERIVED"}
+      employer:
+        premiums: "Same as Opt 1."
+      uninsured: {count_m: "approx. 2", source: "WP p.13"}
+    macro:
+      gdp_pct_vs_benchmark: {y2021: -0.3, y2025: -0.1, y2030: 0.3, source: "ECON p.47, Table 6"}
+      economywide_productivity_pct: {y2021: 1.6, y2025: 1.7, y2030: 1.8, source: "ECON p.47, Table 6"}
+      after_tax_wage_rate_pct: {y2021: 11.2, y2025: 11.0, y2030: 11.8, source: "ECON p.47, Table 6"}
+      nonhealth_consumption_per_capita_pct: {y2021: 10.6, y2025: 11.0, y2030: 11.5, source: "ECON p.47, Table 6"}
+      avg_labor_productivity_pct: {y2021: 1.2, y2025: 1.4, y2030: 1.5, source: "ECON p.47, Table 6"}
+      after_tax_return_on_wealth_pp: {y2021: 0.0, y2025: -0.1, y2030: -0.1, source: "ECON p.47, Table 6"}
+      capital_stock_pct: {y2021: 0.0, y2025: 0.5, y2030: 0.8, source: "ECON p.47, Table 6"}
+      hours_worked_per_capita_pct: {y2021: -4.4, y2025: -4.8, y2030: -4.7, source: "ECON p.47, Table 6"}
+      output_per_hour_pct: {y2021: 1.0, y2025: 1.0, y2030: 1.1, source: "ECON p.47, Table 6"}
+      effective_labor_pct: {y2021: -3.3, y2025: -3.4, y2030: -3.2, source: "ECON p.47, Table 6"}
+      population_pct: {y2021: 0.0, y2025: 0.1, y2030: 0.1, source: "ECON p.47, Table 6"}
+      gdp_expenditure_side_pct_of_baseline_gdp_2030: {real_gdp: 0.3, consumption_nonhealth: 6.5, households_health_expenses: -3.9, real_health_utilization: 1.3, investment: 0.6, other_resources: 2.9, govt_revenue: 0.9, govt_health_spending: 7.7, govt_noninvestment_purchases: -6.8, source: "ECON p.45, Table 3"}
+      lifetime_hours_change_pct_by_birth_cohort_1980_1999: {bottom_third: -4.6, middle_third: -3.6, upper_third: -2.6, source: "ECON p.48, Table 7"}
+      health_sector: "No payment-rate cut to model; no productivity offset from rate cuts."
+      financing: "Not separately reported (federal subsidy increase 7.7% of GDP)."
+
+  opt5:
+    label: "Higher payment rates, lower cost sharing, LTSS covered"
+    design:
+      provider_payment_rates_2030:
+        hospital_pct_of_medicare_ffs: {value: 142, source: "WP p.30"}
+        hospital_pct_of_all_payer_weighted_avg_current_law: {value: 100, source: "WP p.49"}
+        physician_clinical_pct_of_medicare_ffs: {value: 120, source: "WP p.31"}
+        physician_clinical_pct_of_all_payer_weighted_avg_current_law: {value: 100, source: "WP p.49"}
+        other_services_pct_of_medicare_ffs: {value: 100, source: "WP p.36"}
+        ltss_institutional: "2025 rate = projected all-payer weighted average; updated like Medicare SNF rates (WP p.35)"
+        hcbs_payment_rate_vs_current_law_pct: {value: 8, note: "ECON says 7% (p.4, p.10, p.21); WP says 8% (p.35, p.101); immediate (not phased); grows with Medicare home-health rates after 2025", source: "WP p.35, p.101; ECON p.4"}
+        hcbs_wage_increase_needed_for_supply_pct: {value: 4, note: "CBO: 4% would suffice given supply elasticity ~20; actual Medicare-based rate is +8%", source: "WP p.106"}
+      rx_prices: {same_as: opt1, all_payer_avg_price_2030_vs_current_law_pct: -6}
+      cost_sharing: {same_as: opt3, ltss_cost_sharing: "none, no income/asset test", source: "WP p.38"}
+      ltss:
+        description: "All services available under any state Medicaid program, institutional and HCBS; eligibility = 1+ ADL limitation, or IADL + intellectual/developmental disability (<50), or dementia (50+); no caps, waiting lists or targeting; includes self-directed (paid family/friend) care. Medicaid and CHIP eliminated."
+        eligible_population_2030_m: {value: 31, pct_of_population: 9, source: "WP p.103"}
+        eligible_by_current_law_use_m: {paid_hcbs: 7, unpaid_only: 7, no_care: 17, source: "WP p.104, Exh 8-3"}
+        share_who_use_benefit_pct: {paid_current: 100, unpaid_current: 50, none_current: 25, source: "WP p.104, Exh 8-3"}
+        per_user_cost_pct_of_current_law_paid_user: {paid_current: 110, unpaid_current: 75, none_current: 25, source: "WP p.105, Exh 8-3"}
+        medicaid_hcbs_per_user_cost_2030_usd: {current: 30000, expanded_scope: 50000, source: "WP p.101"}
+        unpaid_to_paid_hours_per_user: {value: 1400, source: "ECON p.15"}
+        aggregate_hours_worked_increase_from_unpaid_to_paid_pct: {value: 3.0, users_m: 14, source: "ECON p.15"}
+        supply_assumption: "LTSS supply fully meets demand (large pool of low-skill labor, HCBS wages ~$13/hr, relatives become paid caregivers)."
+      dental_vision_hearing: true
+      undocumented_covered: true
+      admin_cost_rate:
+        single_payer_admin_bn: {value: 102.3, of_which_ltss: 21.7, source: "WP p.147, Exh 14-1"}
+      demand_supply_handling: "Rx and LTSS supply = demand; other services supply-constrained as Opt 4."
+      provider_optout_pct: {physicians: 1.3, other_providers: 1.1, source: "WP p.77 fn57"}
+    results_2030:
+      federal:
+        net_subsidies_bn: {value: 5816, source: "WP p.110, Exh 9-1"}
+        change_vs_current_law_bn: {value: 2996, source: "WP p.12"}
+        change_pct_gdp: {value: 9.7, source: "ECON p.5, p.45 Table 3 (largest of five)"}
+        single_payer_system_spending_bn: {value: 5808, source: "WP p.110"}
+        share_of_nhe_financed_federal_pct_incl_discretionary: {value: 87, source: "WP p.124"}
+        medicaid_chip_federal_bn: {current_law: 736, option: 0, source: "WP p.110"}
+      nhe:
+        total_bn: {value: 6922, source: "WP p.121"}
+        change_bn: {value: 290, source: "WP p.12"}
+        change_pct: {value: 4, source: "WP p.121"}
+        nhe_pct_gdp: {value: 22, source: "WP p.121"}
+        decomposition_bn:
+          from_payment_rates: -22
+          from_increased_use_of_care: 718
+          from_payer_admin_reduction: -406
+          source: "WP p.12; p.122"
+        financed_by_single_payer_bn: {value: 5808, pct: 84, source: "WP p.121"}
+      personal_health_care_spending_bn:
+        hospital: 2370
+        physician_clinical: 1584
+        prescription_drugs: 643
+        ltss: 756
+        other_services: 1006
+        total: 6359
+        total_pct_change_vs_current_law: 12
+        pct_change_by_category: {hospital: 6, physician_clinical: 12, rx: 12, ltss: 78, other: -2}
+        source: "WP p.129, Exh 11-4"
+      spending_change_from_payment_rates_pct:
+        hospital: 0
+        physician_clinical: 3
+        rx: -6
+        ltss: 4
+        other_services: -4
+        all_personal_health_care: 0
+        source: "WP p.131, Exh 12-1"
+      spending_change_from_use_of_care_pct:
+        hospital: 6
+        physician_clinical: 9
+        rx: 20
+        ltss: 70
+        other_services: 3
+        all_personal_health_care: 13
+        source: "WP p.131, Exh 12-1"
+      utilization:
+        demand_increase_total_pct: {value: 17.3, bn: 973, source: "WP p.134, Exh 12-2"}
+        demand_components_pct: {lower_oop_insured_incl_ltss: 10.4, newly_insured_incl_ltss: 4.4, fewer_restrictions: 2.5}
+        demand_components_bn: {lower_oop_insured_incl_ltss: 585, newly_insured_incl_ltss: 248, fewer_restrictions: 140}
+        supply_increase_total_pct: {value: 12.7, bn: 718, source: "WP p.134-135, Exh 12-2"}
+        supply_components_pct:
+          payment_rate_and_supplemental_payment_change: -0.5
+          reduced_provider_admin_spending_staff_equipment: 1.4
+          reduced_clinician_admin_time: 1.3
+          fewer_restrictions: 1.9
+          rx_demand_met: 1.9
+          ltss_demand_met: 5.5
+          provider_response_to_initial_gap: 1.0
+          optout_providers_additional_care: 0.2
+        supply_components_bn:
+          payment_rate_and_supplemental_payment_change: -27
+          reduced_provider_admin_spending_staff_equipment: 79
+          reduced_clinician_admin_time: 72
+          fewer_restrictions: 110
+          rx_demand_met: 105
+          ltss_demand_met: 312
+          provider_response_to_initial_gap: 58
+          optout_providers_additional_care: 10
+          initial_supply_estimate: 650
+        unmet_demand_increase_pp: {value: 4.5, bn: 254, note: "same $ gap as Opt 4: all LTSS demand is met", source: "WP p.134-135, Exh 12-2"}
+        initial_gap_pp_before_provider_response: {value: 5.7, bn: 323}
+        unmet_share_of_demand_increase_pct_DERIVED: {value: 26, basis: "254/973", source: "DERIVED from WP Exh 12-2"}
+        current_law_quantity_at_option_prices_bn: {value: 5640, source: "WP p.134"}
+      payments_to_providers_by_type:
+        note: "Same as Opt 4 except LTSS $756B (+78%, +$331B vs current law; WP reports +$312B from supply of LTSS demand at p.139 and rate effect +4% of LTSS spending, p.131 Exh 12-1; the residual is DERIVED rounding)."
+      admin_costs:
+        payer_admin_reduction_bn: {value: -406, source: "WP p.122"}
+        single_payer_admin_bn: {value: 102.3, source: "WP p.147"}
+        payer_plus_provider_admin_reduction_pct_gdp: {value: 1.8, source: "ECON p.46, Table 5"}
+      household:
+        oop_total_bn: {value: 255, change_bn: -466, change_pct: -65, per_capita_usd: 729, source: "WP p.142, Exh 13-1"}
+        oop_by_type_bn: {covered_services: 13, optout_services: 99, noncovered_services: 143, source: "WP p.142"}
+        oop_ltss_bn: {current_law: 139, option: 0, source: "WP p.142"}
+        oop_plus_premiums_change_pct: {value: -71.4, source: "ECON p.46, Table 4"}
+        oop_plus_premiums_change_bn_DERIVED: {value: -1152, basis: "-71.4% x 5.2% of $31,022B", source: "DERIVED"}
+      employer:
+        premiums: "Same as Opt 1; plus private LTC insurance premiums also eliminated."
+      uninsured: {count_m: "approx. 2", source: "WP p.13"}
+    macro:
+      gdp_pct_vs_benchmark: {y2021: -0.7, y2025: -0.7, y2030: -0.3, source: "ECON p.47, Table 6"}
+      economywide_productivity_pct: {y2021: 1.7, y2025: 1.7, y2030: 1.8, source: "ECON p.47, Table 6"}
+      after_tax_wage_rate_pct: {y2021: 11.3, y2025: 10.9, y2030: 11.5, source: "ECON p.47, Table 6"}
+      nonhealth_consumption_per_capita_pct: {y2021: 11.1, y2025: 11.3, y2030: 11.8, source: "ECON p.47, Table 6"}
+      avg_labor_productivity_pct: {y2021: 0.0, y2025: 0.3, y2030: 0.4, source: "ECON p.47, Table 6"}
+      after_tax_return_on_wealth_pp: {y2021: -0.1, y2025: -0.1, y2030: -0.1, source: "ECON p.47, Table 6"}
+      capital_stock_pct: {y2021: 0.0, y2025: 0.2, y2030: 0.3, source: "ECON p.47, Table 6"}
+      hours_worked_per_capita_pct: {y2021: -4.0, y2025: -4.4, y2030: -4.3, source: "ECON p.47, Table 6"}
+      output_per_hour_pct: {y2021: 1.0, y2025: 1.0, y2030: 1.0, source: "ECON p.47, Table 6"}
+      effective_labor_pct: {y2021: -4.0, y2025: -4.1, y2030: -3.8, source: "ECON p.47, Table 6"}
+      population_pct: {y2021: 0.0, y2025: 0.1, y2030: 0.1, source: "ECON p.47, Table 6"}
+      gdp_expenditure_side_pct_of_baseline_gdp_2030: {real_gdp: -0.3, consumption_nonhealth: 6.6, households_health_expenses: -4.5, real_health_utilization: 2.3, investment: 0.3, other_resources: 2.8, govt_revenue: 0.7, govt_health_spending: 9.7, govt_noninvestment_purchases: -8.9, govt_interest: -0.1, source: "ECON p.45, Table 3"}
+      lifetime_hours_change_pct_by_birth_cohort_1980_1999: {bottom_third: 0.7, middle_third: -6.2, upper_third: -3.3, source: "ECON p.48, Table 7 (bottom third rises: paid care replaces unpaid)"}
+      health_sector: "Only option with a health-sector labor channel: unpaid-to-paid LTSS hours raise measured hours (bottom tercile), HCBS wage +7% (ECON) pushes low-wage labor into care; reduces average labor productivity because added hours are low-productivity."
+      financing:
+        gdp_pct_2030_single_payer_alone: -0.3
+        gdp_pct_2030_with_labor_tax: -7.5
+        gdp_pct_2030_with_flat_income_tax: -6.7
+        gdp_pct_2030_with_progressive_income_tax: -10.4
+        nonhealth_consumption_per_capita_pct_alone: 11.8
+        nonhealth_consumption_with_labor_tax: -7.0
+        nonhealth_consumption_with_flat_income_tax: -5.1
+        nonhealth_consumption_with_progressive_income_tax: -6.8
+        financing_only_effect_gdp_pct: {labor_tax: -7.2, flat_income_tax: -6.3, progressive_income_tax: -10.1}
+        financing_only_effect_consumption_pct: {labor_tax: -18.9, flat_income_tax: -16.9, progressive_income_tax: -18.6}
+        method: "Sum of ECON single-payer effect and CBO's 10%-of-GDP financing results (Nelson & Phillips 2021)."
+        source: "ECON p.50, Table 9"
+
+cross_option:
+  decomposition_of_gdp_effect_general:
+    channels: ["compensation reallocated to taxable wages", "OOP/premium reduction (wealth effect, cuts hours and saving)", "payer+provider admin cost reduction (TFP)", "provider payment rate cuts (wages down, productivity up)", "health outcomes (mortality, labor productivity)", "LTSS (Opt 5 only)"]
+    source: "ECON p.2-4, p.22-23"
+  health_outcome_parameters:
+    mortality_reduction_pct_per_pp_uninsured_reduction_ages_45_64: {value: 0.5, source: "ECON p.14"}
+    worker_productivity_gain_pct_per_pp_uninsured_reduction: {value: 0.015, source: "ECON p.14-15"}
+  admin_productivity_mapping:
+    value: "TFP level scaled up by dollar admin savings (payer + provider, $533-562B in 2030) / CBO current-law GDP; applied immediately; resources assumed to flow costlessly to other sectors."
+    source: "ECON p.14, p.18; fn: ECON p.29 notes effect could be slower/smaller"
+  macro_model_limits:
+    one_sector_model: {value: true, source: "ECON p.11"}
+    no_involuntary_unemployment_or_underemployment: {value: true, source: "ECON p.28"}
+    no_short_run_demand_effects_or_frictions: {value: true, source: "ECON p.28; p.12 fn19"}
+    no_hours_constraints_or_part_time_full_time_structure: {value: true, source: "ECON p.28"}
+    no_sectoral_labor_reallocation_or_job_mobility_modeled: {value: true, source: "ECON p.6, p.11"}
+    health_workforce_discussed_only_qualitatively: {value: true, source: "ECON p.26"}
+    transition_not_modeled_beyond_phase_in_of_payment_rates: {value: true, source: "ECON p.28; WP p.165-168"}
+  start_up_and_transition_not_estimated:
+    value: "Start-up/implementation costs, displaced-worker assistance, phase-in disruptions not quantified; Medicare PPS history cited (IPPS 1983 smooth; SNF/home health PPS 1997-2000 disruptive)."
+    source: "WP p.165-167"

@@ -1,0 +1,9 @@
+# Central scenario. Every field not set here takes its default from m4a/config.py.
+name: central
+policy:
+  hospital_rate: 1.10
+  physician_rate: 1.00
+  ltc: true
+  cost_sharing: 0.0
+  phase_in_years: 4
+  phase_in_mode: age_stepdown

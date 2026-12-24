@@ -1,0 +1,5 @@
+# Central design without a long-term care benefit.
+extends: default.yaml
+name: central_no_ltc
+policy:
+  ltc: false

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+frbus/
+output/
+data/raw/
+data/processed/meps_persons.parquet
+.netlify/
+.DS_Store

@@ -1,0 +1,5 @@
+# Central design with hospital global budgets instead of fee-for-service at 1.10x Medicare.
+extends: default.yaml
+name: central_global_budget
+policy:
+  payment_model: global_budget

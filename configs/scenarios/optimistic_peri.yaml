@@ -1,0 +1,12 @@
+# Optimistic case in the spirit of Pollin et al. (PERI, 2018): large administrative and drug savings, modest provider
+# payment cuts, financed without borrowing (gross-receipts tax on business, sales/income taxes on high earners).
+extends: default.yaml
+name: optimistic_peri
+policy:
+  hospital_rate: 1.20
+  physician_rate: 1.10
+  drug_discount: 0.40
+  bir_reduction: 0.70
+  sp_admin_share: 0.02
+  phase_in_years: 2
+  financing: {employer_payroll: 0.55, employee_payroll: 0.0, income_surtax: 0.15, high_income: 0.30, deficit: 0.0}

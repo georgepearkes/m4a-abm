@@ -1,0 +1,6 @@
+# Central design plus a hospital transition fund (up to $25bn/yr for 10 years, paid to loss-making hospitals).
+extends: default.yaml
+name: central_transition_fund
+policy:
+  transition_fund_bn: 25.0
+  transition_fund_years: 10

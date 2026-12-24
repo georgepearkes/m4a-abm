@@ -1,0 +1,8 @@
+numpy==2.3.4
+pandas==3.0.2
+scipy==1.17.1
+pyarrow==26.0.0
+PyYAML==6.0.3
+joblib==1.5.3
+pytest==9.2.0
+openpyxl==3.1.5  # reads CMS spreadsheets; only for rebuilding NHE data

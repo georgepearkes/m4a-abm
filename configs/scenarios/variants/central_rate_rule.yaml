@@ -1,0 +1,5 @@
+# Central design; hospital rate rises 0.05x Medicare each time closed beds pass another 3% of the total.
+extends: default.yaml
+name: central_rate_rule
+policy:
+  rate_rule: true

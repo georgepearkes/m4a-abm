@@ -1,0 +1,5 @@
+# Central design, progressive income-tax financing.
+extends: default.yaml
+name: fin_progressive
+policy:
+  financing: {employer_payroll: 0.0, employee_payroll: 0.0, income_surtax: 0.40, high_income: 0.60, deficit: 0.0}

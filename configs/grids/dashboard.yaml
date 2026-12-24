@@ -1,0 +1,10 @@
+# Dashboard grid: full factorial over the most influential design knobs and two behavioral parameters.
+# 'financing' takes names from m4a/scenarios.py FINANCING_PRESETS. All other fields at central values.
+# 7 x 5 x 3 x 3 x 2 x 4 = 2,520 runs (~0.6 s each).
+axes:
+  policy.hospital_rate: [0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
+  policy.bir_reduction: [0.2, 0.33, 0.5, 0.65, 0.8]
+  structure.uplift_scale: [0.5, 1.0, 1.5]
+  behavior.passthrough: [0.6, 0.8, 1.0]
+  policy.ltc: [true, false]
+  financing: [central, payroll, progressive, deficit]

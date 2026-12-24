@@ -1,0 +1,32 @@
+﻿Group,Sector,Type,"Change, thousands"
+Insurance carriers,Insurance,Admin,-400.691
+Insurance benefit administrators,Insurance,Admin,-126.644
+Insurance brokers,Insurance,Admin,-92.0039
+Single payer admin,Government,Admin,592.002
+Hospital billing staff,Hospital,Admin,-104.257
+Hospital billing vendor,Vendors,Admin,-65.0519
+Hospital clinical,Hospital,Clinical,62.8699
+Physician offices billing staff,Physician offices,Admin,-114.707
+Physician offices billing vendor,Vendors,Admin,-71.5722
+Physician offices clinical,Physician offices,Clinical,206.456
+Other professional billing staff,Other professional,Admin,-13.9485
+Other professional billing vendor,Vendors,Admin,-8.70325
+Other professional clinical,Other professional,Clinical,88.8685
+Dental billing staff,Dental,Admin,-14.1655
+Dental billing vendor,Vendors,Admin,-8.8386
+Dental clinical,Dental,Clinical,112.115
+Home health billing staff,Home health,Admin,-10.9244
+Home health billing vendor,Vendors,Admin,-6.81633
+Home health clinical,Home health,Clinical,79.4616
+Nursing homes billing staff,Nursing homes,Admin,-8.722
+Nursing homes billing vendor,Vendors,Admin,-5.44213
+Nursing homes clinical,Nursing homes,Clinical,671.668
+Other health and personal care billing staff,Other health and personal care,Admin,-10.5005
+Other health and personal care billing vendor,Vendors,Admin,-6.5518
+Other health and personal care clinical,Other health and personal care,Clinical,787.378
+Prescription drugs billing staff,Prescription drugs,Admin,-11.5636
+Prescription drugs billing vendor,Vendors,Admin,-7.21519
+Prescription drugs clinical,Prescription drugs,Clinical,164.125
+Medical equipment billing staff,Medical equipment,Admin,-0
+Medical equipment billing vendor,Vendors,Admin,-2.50979
+Medical equipment clinical,Medical equipment,Clinical,0

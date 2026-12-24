@@ -1,0 +1,15 @@
+# Skeptical case in the spirit of Blahous (Mercatus, 2018): Medicare-level rates on paper, but Congress raises hospital
+# rates when closures mount; smaller admin and drug savings; higher SP admin cost; stronger utilization response.
+extends: default.yaml
+name: skeptic_mercatus
+policy:
+  hospital_rate: 1.00
+  physician_rate: 1.00
+  drug_discount: 0.10
+  bir_reduction: 0.30
+  sp_admin_share: 0.05
+  rate_rule: true
+  rate_rule_closure_trigger: 0.03
+  rate_rule_step: 0.05
+structure:
+  uplift_scale: 1.28      # stronger use response than central
