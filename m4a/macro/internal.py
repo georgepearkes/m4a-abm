@@ -37,6 +37,7 @@ class MacroState:
     debt: float = 0.0        # cumulative federal debt deviation, $bn
     health_price: float = 0.0  # health price level deviation, log
     t: int = 0
+    kin_prev: float = 0.0    # pay of relatives last quarter, $bn (family care)
     dystar: float = 0.0      # smoothed annual change in potential (pp), drives the investment accelerator
     pl: float = 0.0          # core price level deviation, % (cumulated core inflation)
     di_hist: list = field(default_factory=list)   # policy-rate deviations by quarter (debt vintages)
@@ -61,18 +62,20 @@ class InternalMacro:
         mpl = x["avg_product_nonhealth"] * (m.labor_share + (1 - m.labor_share) * s.kfrac)   # $bn per thousand workers
         dL_nh = x["emp0_k"] * s.hours / 100 - x["dL_health_k"]
         ystar_prev = s.ystar
-        s.ystar = (x["d_health_real"] + mpl * dL_nh) / gdp0 * 100
+        back_k, kin, aides = x.get("fc_reentry_eff_k", 0.0), x.get("fc_kin_pay", 0.0), x.get("fc_aide_pay", 0.0)   # family care
+        s.ystar = (x["d_health_real"] + mpl * (dL_nh + back_k) + kin) / gdp0 * 100
         # supply-side income moves demand: households consume out of the permanent change in non-health income
         # (hours choice, reallocated workers); firms invest to keep capital in line with potential (accelerator)
         # displaced workers earn no non-health income until re-employed
-        supply_income = mpl * (dL_nh - x["displaced_k"]) * (1 - m.avg_tax_labor)
+        supply_income = (mpl * (dL_nh + back_k - x["displaced_k"]) - aides) * (1 - m.avg_tax_labor)   # aides left similar jobs
         # price cuts are transfers: payers' savings are in d_cons; the matching losses of provider/insurer
         # workers and owners (health income change in excess of the real demand change) are spent at a lower MPC
         transfer_cons = m.mpc_health_income * (x["d_health_income"] - x["d_health_real"])
-        s.dystar = m.invest_smooth * s.dystar + (1 - m.invest_smooth) * (s.ystar - ystar_prev) * 4
+        s.dystar = m.invest_smooth * s.dystar + (1 - m.invest_smooth) * (s.ystar - ystar_prev - 100 * (kin - s.kin_prev) / gdp0) * 4
+        s.kin_prev = kin                    # paying relatives for care they already gave needs no new capital
         accel = m.capital_output_ratio * s.dystar / 100 * gdp0
         # demand impulse (% of GDP): consumption and investment leak to imports
-        imp = (x["d_health_real"]
+        imp = (x["d_health_real"] + kin + aides
                + (1 - m.import_share) * (x["d_cons"] + transfer_cons + m.mpc_permanent * supply_income)
                + (1 - m.import_share) * (x["d_invest"] + accel)) / gdp0 * 100
         s.yd = m.is_persistence * s.yd + (1 - m.is_persistence) * m.impulse_multiplier * imp \
@@ -108,4 +111,6 @@ class InternalMacro:
                     impulse_pct=imp, price_level_pct=s.pl, transfer_cons=transfer_cons, macro_revenue=d_rev, interest=d_int, deficit_total=deficit, debt=s.debt,
                     wage_growth_pp=wage_growth, dL_nonhealth_k=dL_nh, mpl=mpl,
                     potential_realloc_pct=(x["d_health_real"] - mpl * x["dL_health_k"]) / gdp0 * 100,
-                    d_employment_k=x["emp0_k"] * s.hours / 100 - (du_cyc + du_struct) / 100 * x["lf0_k"])
+                    d_employment_k=x["emp0_k"] * s.hours / 100 - (du_cyc + du_struct) / 100 * x["lf0_k"]
+                    + x.get("fc_jobs_k", 0.0),
+                    care_hours_pct=100 * (back_k + kin / mpl) / x["emp0_k"])
