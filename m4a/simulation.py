@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from .macro.internal import InternalMacro
+from .family_care import ZERO as FC_ZERO, FamilyCare
 from .agents.households import Employers, Households
 from .agents.providers import HospitalAgents, ServiceBlocks
 from .calibrate import REPLACED_PAYERS, Base, build_base
@@ -105,6 +106,7 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
         raise ValueError("closure='frbus' needs macro_paths (use m4a.macro.frbus_bridge.run_linked)")
     mres = {}
     hazard_mult = 1.0
+    fam = FamilyCare(cfg.family, pol.enabled and pol.ltc, pol.sp_admin_share)
     emp = Employers(beh.passthrough, beh.passthrough_lag_q)
 
     # employment scaffolding (thousands, base year) and growth
@@ -315,13 +317,23 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
         # new taxes phase in with the private payments they replace; temporary programs use the same financing mix
         take_full = flow(y, all_cov)[0]
         f_tax = sum(take[k] for k in PRIVATE_SPONSORS) / sum(take_full[k] for k in PRIVATE_SPONSORS)
-        temp = finance(cfg, wa + tf)
+        fc = dict(FC_ZERO)
+        if cfg.family.enabled and pol.enabled and macro is None:
+            raise ValueError("the family-care module needs a macro block")
+        if macro is not None:      # last quarter's hours; the care wage follows baseline pay
+            i_hc = blk.names.index("other_hpc")
+            fc = fam.step(y0 + t / 4, cov.q["other_hpc"], macro.s.hours,
+                          cfg.macro.emp0_k * (1 + cfg.macro.baseline_lf_growth) ** ((y0 - base.year) + t / 4),
+                          comp_index(base, cfg, y) * comp_index(base, cfg, base.year + 1) ** (base.year - 2024),
+                          already_budgeted=max(0.0, float(blk.d[i_hc] - blk.v[i_hc])) * float(rev0[i_hc])
+                          * (1 + pol.sp_admin_share))
+        temp = finance(cfg, wa + tf + fc["new_taxable"])
         taxes = {k: tax_rate[k] * gdp * f_tax + temp[k] for k in tax_rate}
         fed_exist = sum(take[k] for k in FEDERAL_SPONSORS)
         moe = take["state_medicaid"] if pol.financing.state_moe else 0.0
         base_loss = taxes["employer_payroll"] * payroll_base_loss_rate(cfg)      # lower taxable wages
         offset = W * st.marginal_tax_rate_wages + retained * st.corp_tax_rate - base_loss
-        deficit = sp_paid + sp_admin + wa + tf - fed_exist - moe - sum(taxes.values()) - offset
+        deficit = sp_paid + sp_admin + wa + tf + fc["outlay"] - fed_exist - moe - sum(taxes.values()) - offset
 
         # 10. households
         residual = L["intermediary_netcost"][1] * cov.payer["phi"]        # supplemental coverage kept by households
@@ -341,7 +353,7 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
         netcost0 = L["intermediary_netcost"][0]
         netcost = netcost0 - sum(cov.payer[p] * v for p, v in F.netcost.items()) + residual
         d_prov = (R - 1) * rev0
-        nhe = L["nhe"][0] + float(d_prov.sum()) + (netcost - netcost0) - govadm_gone + sp_admin
+        nhe = L["nhe"][0] + float(d_prov.sum()) + (netcost - netcost0) - govadm_gone + sp_admin + fc["outlay"]
         gi = netcost0 / ins["intermediary_netcost"]
         ins_comp0 = {k: v * gi for k, v in ins["comp_bn"].items()}
         ins_comp = {k: ins_comp0[k] * E_ins[k] / E_ins0[k] for k in ins_comp0}
@@ -371,7 +383,9 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
                         - worker_payroll_burden(cfg, taxes) - taxes["income_surtax"] * M.surtax_labor_share
                         - taxes["high_income"] * M.high_income_labor_share - emp_saved)
             d_unearned = (hh_pools["oop"] + hh_pools["esi_premiums"] + hh_pools["nongroup_premiums"]
-                          + hh_pools["medicare_premiums"] + emp_saved)
+                          + hh_pools["medicare_premiums"] + emp_saved
+                          # free care, and after-tax pay for care already given, are extra income without extra work
+                          + fc["aide_pay"] + fc["kin_pay"] * (1 - M.avg_tax_labor))
             mres = macro.step(dict(
                 gdp0=gdp, d_health_real=float(((blk.v - 1) * rev0).sum()) + (netcost - netcost0) + sp_admin - govadm_gone,
                 d_cons=float(hres_h["d_consumption"].sum()),
@@ -383,7 +397,10 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
                 lf0_k=M.lf0_k * g_lf,
                 avg_product_nonhealth=gdp * (1 - M.health_va_share) / (emp0 - E_health0 * g_emp),
                 health_price_log=float(np.log((R * rev0).sum() / (blk.v * rev0).sum())),
-                health_pce_share=M.health_pce_share, deficit_abm=deficit))
+                health_pce_share=M.health_pce_share, deficit_abm=deficit,
+                fc_reentry_eff_k=fc["reentry_eff_k"], fc_kin_pay=fc["kin_pay"], fc_aide_pay=fc["aide_pay"] + fc["admin_pay"],
+                fc_jobs_k=fc["kin_k"] + fc["reentry_elder_k"] + fc["reentry_child_k"]))
+            mres.update(emp0_k=emp0, avg_product_nonhealth=gdp * (1 - M.health_va_share) / (emp0 - E_health0 * g_emp))
             du_cyc = mres["du_cyclical"]
             if cfg.macro.closure == "frbus":   # FRB/US unemployment gap (its lur excludes ABM-displaced workers)
                 du_cyc = float(macro_paths["lur"].iloc[min(t, len(macro_paths) - 1)])
@@ -408,7 +425,7 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
                    hosp_share_neg=hres["share_neg"], hosp_share_below=hres["share_below"], hosp_closed=hres["closed"],
                    hosp_closed_beds_share=hres["closed_beds_share"], hosp_lost_capacity=lost_cum,
                    **{f"sep_{k}": v for k, v in sep.items()}, **{f"stream_{k}": v for k, v in streams.items()},
-                   **{f"mac_{k}": v for k, v in mres.items()})
+                   **{f"fc_{k}": v for k, v in fc.items()}, **{f"mac_{k}": v for k, v in mres.items()})
         rec.append(row)
         for i, s in enumerate(blk.names):
             svc_rec[s].append(dict(t=t, d=blk.d[i], d_eff=d_eff[i], v=blk.v[i], cap=cap[i], wait=blk.w[i],

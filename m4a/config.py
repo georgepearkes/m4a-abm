@@ -164,6 +164,9 @@ class BehaviorConfig:
 
 
 # --------------------------------------------------------------------------- macro
+from .family_care import FamilyCareConfig  # noqa: E402  (optional, off by default)
+
+
 @dataclass
 class MacroConfig:
     closure: str = "internal"                # 'none' (ABM only) | 'internal' | 'frbus' (Phase 4)
@@ -313,6 +316,7 @@ class Config:
     structure: StructureConfig = field(default_factory=StructureConfig)
     macro: MacroConfig = field(default_factory=MacroConfig)
     mc: MCConfig = field(default_factory=MCConfig)
+    family: FamilyCareConfig = field(default_factory=FamilyCareConfig)
 
     def to_dict(self) -> dict:
         return asdict(self)
