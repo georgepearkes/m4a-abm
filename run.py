@@ -146,8 +146,8 @@ def cmd_sim(args) -> None:
              f"- Provider employment (NAICS 621-623 + HCBS): {pt['provider_jobs_pct_end']:+.2f}% at horizon; worst {pt['provider_jobs_pct_worst']:+.2f}% "
              f"(threshold |x| < {pt['x_pct']}%) -> {'PASS' if pt['part_a_small_provider_effect'] else 'FAIL'}",
              f"- of which clinical staff: {pt['provider_clinical_pct_end']:+.2f}% at horizon (the rest is in-house billing staff)",
-             *([f"- Family-care module on: these figures count its hired aides. Without them: {pt['provider_jobs_pct_end_no_aides']:+.2f}%, prior holds: {pt['prior_holds_no_aides']}; "
-                f"with paid relatives too: {pt['provider_jobs_pct_end_with_relatives']:+.2f}%"] if cfg.family.enabled else []),
+             *([f"- Family-care module on: these figures leave out its hired aides. Counting them: {pt['provider_jobs_pct_end_with_aides']:+.2f}% "
+                f"(clinical {pt['provider_clinical_pct_end_with_aides']:+.2f}%), prior holds: {pt['prior_holds_with_aides']}; with paid relatives too: {pt['provider_jobs_pct_end_with_relatives']:+.2f}%"] if cfg.family.enabled else []),
              f"- Acute providers: {pt['acute_jobs_pct_end']:+.2f}% at horizon",
              f"- Gross income-stream reallocation: peak {pt['gross_pct_gdp_peak']:.1f}% of GDP (net {pt['net_pct_gdp_end']:+.1f}% at horizon; "
              f"threshold > {pt['y_pct_gdp']}%) -> {'PASS' if pt['part_b_large_disruption'] else 'FAIL'}",
@@ -185,8 +185,8 @@ def cmd_mc(args) -> None:
     tor.to_csv(out / "tornado_spearman.csv")
     lines = [f"# Monte Carlo: {cfg.name} ({len(df)} draws, common random numbers)", "",
              f"- Prior holds (|provider jobs| < 2% AND gross reallocation > 2% GDP): **{100*df.prior_holds.mean():.0f}%** of draws",
-             *([f"- Prior holds without counting the family-care module's hired aides: {100*df.prior_holds_no_aides.mean():.0f}%"]
-               if "prior_holds_no_aides" in df else []),
+             *([f"- Prior holds if the family-care module's hired aides are counted: {100*df.prior_holds_with_aides.mean():.0f}%"]
+               if "prior_holds_with_aides" in df else []),
              f"- Part A (small provider employment effect): {100*df.part_a.mean():.0f}%",
              f"- Part B (large gross disruption): {100*df.part_b.mean():.0f}%", "",
              "## Outcome quantiles", "", md(s.round(2)), "", "## Global sensitivity (Spearman rank correlation)", "",
@@ -251,10 +251,18 @@ def cmd_scenarios(args) -> None:
                  for c in df.columns if c.startswith("frbus_")})
     t = df[list(cols)].rename(columns=cols)
     t.insert(0, "Prior holds", df.prior_holds.map({True: "yes", False: "no"}))
+    note = ""
+    if "prior_holds_with_aides" in df:       # a scenario with the family-care module; blank for the others
+        t["Prior holds, aides counted"] = df.prior_holds_with_aides.map({True: "yes", False: "no"}).fillna("")
+        for c, lab in (("provider_jobs_pct_end_with_aides", "Provider jobs %, aides counted"),
+                       ("provider_clinical_pct_end_with_aides", "Clinical %, aides counted")):
+            t[lab] = df[c].map(lambda v: "" if pd.isna(v) else f"{v:.2f}")
+        note = (" Family-care scenarios: the headline leaves out the module's hired aides, who are added outside the model's "
+                "labor limits; the last three columns count them.")
     lines = [f"# Scenario comparison ({len(df)} scenarios, central behavior, internal macro closure)", "",
              "Provider jobs and clinical % at the 10-year horizon; gross reallocation at its peak year; macro columns "
              "are the last-year average. CBO options are validation benchmarks, not presets. Public option is not "
-             "modeled yet (needs payer-specific replacement; see docs/DOCUMENTATION.md).", "", md(t.round(2)), ""]
+             "modeled yet (needs payer-specific replacement; see docs/DOCUMENTATION.md)." + note, "", md(t.round(2)), ""]
     (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
     print(f"wrote {out}")

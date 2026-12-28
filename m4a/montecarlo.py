@@ -80,8 +80,8 @@ def summarize_run(r) -> dict:
                part_b=pt["part_b_large_disruption"],
                closures=int(q.hosp_closed.iloc[-1]), nhe_pct_end=100 * (q.nhe.iloc[-1] / q.nhe0.iloc[-1] - 1),
                peak_displaced_k=float(q.displaced_unemployed_k.max()))
-    if "prior_holds_no_aides" in pt:       # family-care module on
-        out["prior_holds_no_aides"] = pt["prior_holds_no_aides"]
+    if "prior_holds_with_aides" in pt:       # family-care module on
+        out["prior_holds_with_aides"] = pt["prior_holds_with_aides"]
     for y in (yrs.index[3], yrs.index[-1]):
         if "mac_gdp_pct" in yrs:
             out[f"gdp_pct_{y}"] = yrs.loc[y, "mac_gdp_pct"]

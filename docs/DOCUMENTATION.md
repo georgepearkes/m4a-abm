@@ -124,8 +124,9 @@ Adds unpaid childcare and elder care. With it off, results do not change.
 - **Aides.** The base model leaves this care undelivered because staff are short. The module assumes aides can be hired to deliver it, as CBO does. `kin_paid: 1.0` is the case where they cannot and relatives do all of it.
 - **Financing.** Tax rates are fixed on a projection that delivers all home-care demand, so by default the module raises no new taxes and its cost adds to the deficit. `tax_full_cost: true` finances the whole cost at the policy's normal mix. Read the GDP gain both ways.
 - **Time.** `compare(off, on)` reports GDP plus the value of freed time for both runs, valued the same way.
-- **Provider jobs.** Hired aides count as home-care staff in the prior test, which can change its verdict. `provider_jobs_pct_end_no_aides` and `prior_holds_no_aides` leave them out.
-- **Monte Carlo.** With the module on, its settings are drawn over `RANGES` from a separate random stream, so every other parameter keeps the draw it has with the module off.
+- **Provider jobs.** The prior test's headline leaves out hired aides, because the module adds them outside the model's labor limits. `provider_jobs_pct_end_with_aides`, `provider_clinical_pct_end_with_aides` and `prior_holds_with_aides` count them, which turns the verdict from "fails" to "holds" in the middle and high presets. About 206,000 aides are enough to do that in 2036. The module also uses more staff per dollar than the base model: about $91,000 per aide, against about $223,000 of revenue per job in the wider category that includes home care (2036). At the base ratio, middle-preset provider jobs with aides counted would be about −1.4%, not +0.8%.
+- **Waits.** Home-care waits and vacancies are the base model's and do not fall when the module delivers the missing care.
+- **Monte Carlo.** With the module on, its settings are drawn over `RANGES` from a separate random stream, so every other parameter keeps the draw it has with the module off. `ltc_demand_uplift`, which sets the cap, is not drawn, so the spread understates uncertainty about elder care. The middle and high presets hit the same cap and cost the same.
 - **Limits.** Many settings are `[assumed]`; `family_care.py` gives the basis for each. Health, financial protection and waiting are left out, and the module charges no cost sharing. In FRB/US, hired aides' pay enters as a transfer with nothing taken out for the jobs they left. Two rough offsets lower the 2036 middle-preset GDP gain from 0.23 to 0.21 and 0.18 points.
 
 2036, central case:
@@ -138,7 +139,10 @@ Adds unpaid childcare and elder care. With it off, results do not change.
 | – full cost taxed | | −2.27% | −2.21% | −1.88% |
 | Deficit before macro feedback, % of GDP | 0.89 | 0.99 | 1.13 | 1.13 |
 | – full cost taxed | | 0.91 | 0.94 | 0.94 |
-| Provider jobs, hired aides counted | −2.8% | −2.0% | +0.8% | +1.5% |
+| Provider jobs (headline, without hired aides) | −2.8% | −2.8% | −2.8% | −2.8% |
+| – hired aides counted | | −2.0% | +0.8% | +1.5% |
+| Clinical jobs (headline, without hired aides) | −1.6% | −1.6% | −1.6% | −1.6% |
+| – hired aides counted | | −0.7% | +2.3% | +3.0% |
 
 ---
 
@@ -148,7 +152,7 @@ Adds unpaid childcare and elder care. With it off, results do not change.
 - **Part A:** provider employment stays within **±2%** of baseline in *every* quarter after enactment. Provider employment is NAICS 621–623 plus home care, including in-house billing staff.
 - **Part B:** gross reallocation of income streams exceeds **2% of GDP** in its peak year. Gross reallocation is Σ|Δ stream| over clinical labor, billing staff, vendors, other purchases, provider margins, insurer labor and profit, public and single-payer admin, wage pass-through and employer retained savings.
 - The prior holds when both parts pass.
-- **With the family-care module on,** hired aides count as provider staff; read the `no_aides` results beside the headline (section 3).
+- **With the family-care module on,** the headline leaves out its hired aides; the `with_aides` results count them (section 3).
 - **Clinical-only reading.** `provider_clinical_pct_end` excludes billing staff. A smaller billing cut flatters the provider total, so check this number too.
 
 ### Files

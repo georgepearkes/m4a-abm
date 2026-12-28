@@ -56,7 +56,8 @@ def _tables() -> list[tuple[str, str, str, str, pd.DataFrame]]:
     x["Prior holds"] = s.prior_holds.map({True: "yes", False: "no"})
     t.append(("Scenarios", "scenarios_health", "Health sector, all scenarios",
               "Policy minus baseline. The prior holds when provider jobs stay within ±2% in every quarter and gross "
-              "reallocation exceeds 2% of GDP.", x))
+              "reallocation exceeds 2% of GDP."
+              + (" Family-care scenarios leave out the module's hired aides." if "prior_holds_with_aides" in s else ""), x))
     x = s[list(FRB)].rename(columns=FRB)
     x.insert(0, "Scenario", lab)
     t.append(("Scenarios", "scenarios_macro_frbus", "Economy, all scenarios (FRB/US)",

@@ -63,7 +63,8 @@ class FamilyCareConfig:
     kin_paid: float = 0.35               # [assumed] share of those hours done by relatives who are now paid. CBO calls this difficult to
                                          #   predict (WP 2020-08, p. 107). Built from: 51% of older dual eligibles using Medicaid personal
                                          #   care direct their own care (PMC12605748) x about 2/3 of directly hired workers being former
-                                         #   unpaid caregivers (Cash and Counseling, Brown et al. 2007). High end 0.70: California IHSS,
+                                         #   unpaid caregivers (Cash and Counseling, Brown et al. 2007; the program's 2005 three-state
+                                         #   worker report says about 80%, which would give 0.41). High end 0.70: California IHSS,
                                          #   where 73% of paid providers for clients of all ages are relatives (September 2026)
     reentry_per_user: float = 0.15       # [derived, rough] full-time jobs taken by relatives per 1,400 hours (one CBO user) of care moved to
                                          #   hired aides: 50% of older people with unpaid help get some from a daughter (NHATS 2011,

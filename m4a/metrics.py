@@ -18,10 +18,11 @@ STREAMS = ("prov_clinical_labor", "prov_bir_staff", "prov_bir_vendors", "prov_ot
            "ins_labor", "ins_profit_other", "public_admin", "sp_admin", "wage_passthrough", "employer_retained")
 
 
-def provider_jobs(r: Result, services=PROVIDER_SERVICES, family: str = "aides") -> pd.DataFrame:
+def provider_jobs(r: Result, services=PROVIDER_SERVICES, family: str = "none") -> pd.DataFrame:
     """Provider employment (clinical + BIR staff), policy vs baseline, thousands.
-    family: which workers of the family-care module count as home-care staff: 'none', 'aides' (hired aides) or 'all' (aides and
-    relatives paid for care they already gave). No effect when the module is off."""
+    family: which workers of the family-care module count as home-care staff: 'none' (default: the module hires aides outside the
+    model's labor limits), 'aides' (hired aides) or 'all' (aides and relatives paid for care they already gave). No effect when
+    the module is off."""
     extra = {"none": 0.0, "aides": r.q.fc_aide_k, "all": r.q.fc_aide_k + r.q.fc_kin_k}[family]
     rows = []
     for s in services:
@@ -58,7 +59,7 @@ def jobs_table(r: Result, t: int | None = None) -> pd.DataFrame:
         dict(group="displaced, not yet re-employed", kind="memo", baseline=0.0, policy=row.displaced_unemployed_k),
     ]
     if r.cfg.family.enabled:
-        out += [dict(group="hired aides, family-care module (in LTC/home providers)", kind="memo", baseline=0.0, policy=row.fc_aide_k),
+        out += [dict(group="hired aides, family-care module (not in LTC/home)", kind="memo", baseline=0.0, policy=row.fc_aide_k),
                 dict(group="relatives now paid, family-care module (not in LTC/home)", kind="memo", baseline=0.0, policy=row.fc_kin_k)]
     df = pd.DataFrame(out)
     df["delta"] = df.policy - df.baseline
@@ -79,8 +80,8 @@ def gross_flows(r: Result) -> pd.DataFrame:
 
 def prior_test(r: Result, x_pct: float = 2.0, y_pct_gdp: float = 2.0) -> dict:
     """Evaluate the prior in every quarter after enactment and at the horizon.
-    With the family-care module on, its hired aides count as home-care staff, which can change the verdict; the *_no_aides results
-    leave them out, and provider_jobs_pct_end_with_relatives also counts relatives who are now paid."""
+    With the family-care module on, the headline leaves out its hired aides. The *_with_aides results count them as home-care staff,
+    which can change the verdict; provider_jobs_pct_end_with_relatives also counts relatives who are now paid."""
     pj = provider_jobs(r).groupby("t")[["jobs", "jobs0", "clin", "clin0"]].sum()
     d_prov = 100 * (pj.jobs / pj.jobs0 - 1)
     acute = provider_jobs(r, ACUTE).groupby("t")[["jobs", "jobs0"]].sum()
@@ -90,12 +91,13 @@ def prior_test(r: Result, x_pct: float = 2.0, y_pct_gdp: float = 2.0) -> dict:
     worst_prov = float(d_prov.loc[d_prov.abs().idxmax()])
     extra = {}
     if r.cfg.family.enabled:
-        for key, which in (("no_aides", "none"), ("with_relatives", "all")):
-            x = provider_jobs(r, family=which).groupby("t")[["jobs", "jobs0"]].sum()
-            x = 100 * (x.jobs / x.jobs0 - 1)
+        for key, which in (("with_aides", "aides"), ("with_relatives", "all")):
+            g = provider_jobs(r, family=which).groupby("t")[["jobs", "jobs0", "clin", "clin0"]].sum()
+            x = 100 * (g.jobs / g.jobs0 - 1)
             extra[f"provider_jobs_pct_end_{key}"] = float(x.loc[last])
-            if which == "none":
-                extra["prior_holds_no_aides"] = bool(x.abs().max() < x_pct and gf.gross_pct_gdp.max() > y_pct_gdp)
+            if which == "aides":
+                extra["provider_clinical_pct_end_with_aides"] = float(100 * (g.clin.loc[last] / g.clin0.loc[last] - 1))
+                extra["prior_holds_with_aides"] = bool(x.abs().max() < x_pct and gf.gross_pct_gdp.max() > y_pct_gdp)
     return dict(
         provider_jobs_pct_end=float(d_prov.loc[last]), provider_jobs_pct_worst=worst_prov,
         provider_clinical_pct_end=float(100 * (pj.clin.loc[last] / pj.clin0.loc[last] - 1)),
