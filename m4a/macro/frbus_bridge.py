@@ -32,14 +32,14 @@ SCRIPT = ROOT / "frbus_side" / "run_m4a_shock.py"
 def export_shocks(q: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     gdp = q.gdp
     net_outlays = (q.sp_benefits + q.sp_admin + q.worker_assistance + q.transition_fund
-                   - q.fed_existing - q.state_moe)
+                   - q.fed_existing - q.state_moe + q.fc_outlay)
     periods = [f"{y}Q{qq}" for y, qq in zip(q.year, q.quarter)]
     return pd.DataFrame({
         "period": periods,
         "net_outlays_pct": 100 * net_outlays / gdp,
         "taxes_pct": 100 * (q.taxes - q.payroll_tax_base_loss) / gdp,   # net of the income/payroll tax lost on lower wages
         "comp_loss_pct": 100 * (q.employer_saved - q.wage_passthrough) / gdp,
-        "hours_pct": q.mac_hours_pct,
+        "hours_pct": q.mac_hours_pct + q.mac_care_hours_pct,
         "realloc_pct": q.mac_potential_realloc_pct,
     })
 

@@ -14,6 +14,7 @@ import pandas as pd
 
 from .calibrate import Base, build_base
 from .config import Config, get_dotted, set_dotted
+from .family_care import LEDGER_ONLY, RANGES as FAMILY_RANGES
 from .metrics import prior_test
 from .simulation import run
 
@@ -43,17 +44,30 @@ DEFAULT_UNCERTAIN = {
 }
 
 
-def draw_params(cfg: Config, i: int) -> dict:
+def _draw(cfg: Config, ranges: dict, own: dict, rng) -> dict:
     spec = {}
-    for k, (lo, _mode, hi) in DEFAULT_UNCERTAIN.items():      # centre on the scenario's own setting
+    for k, (lo, _mode, hi) in ranges.items():      # centre on the scenario's own setting
         v = float(get_dotted(cfg, k))
-        spec[k] = (min(lo, v), v, max(hi, v))
-    spec.update({k: tuple(v) for k, v in cfg.mc.uncertain.items()})
-    rng = np.random.default_rng([cfg.mc.seed, i])
+        spec[k] = (min(lo, hi, v), v, max(lo, hi, v))
+    for k, v in own.items():
+        a, mode, b = v
+        if not min(a, b) <= mode <= max(a, b):
+            raise ValueError(f"mc.uncertain {k}: expected [low, mode, high], got {list(v)}")
+        spec[k] = (min(a, b), mode, max(a, b))
     out = {}
     for k in sorted(spec):                       # sorted: draw order independent of dict insertion
         lo, mode, hi = spec[k]
         out[k] = float(rng.triangular(lo, mode, hi)) if hi > lo else float(mode)
+    return out
+
+
+def draw_params(cfg: Config, i: int) -> dict:
+    own = cfg.mc.uncertain
+    out = _draw(cfg, DEFAULT_UNCERTAIN, {k: v for k, v in own.items() if not k.startswith("family.")},
+                np.random.default_rng([cfg.mc.seed, i]))
+    if cfg.family.enabled:     # a separate stream, so every other parameter keeps the draw it has with the module off
+        out.update(_draw(cfg, {f"family.{k}": v for k, v in FAMILY_RANGES.items() if k not in LEDGER_ONLY},
+                         {k: v for k, v in own.items() if k.startswith("family.")}, np.random.default_rng([cfg.mc.seed, i, 1])))
     return out
 
 
@@ -66,6 +80,8 @@ def summarize_run(r) -> dict:
                part_b=pt["part_b_large_disruption"],
                closures=int(q.hosp_closed.iloc[-1]), nhe_pct_end=100 * (q.nhe.iloc[-1] / q.nhe0.iloc[-1] - 1),
                peak_displaced_k=float(q.displaced_unemployed_k.max()))
+    if "prior_holds_no_aides" in pt:       # family-care module on
+        out["prior_holds_no_aides"] = pt["prior_holds_no_aides"]
     for y in (yrs.index[3], yrs.index[-1]):
         if "mac_gdp_pct" in yrs:
             out[f"gdp_pct_{y}"] = yrs.loc[y, "mac_gdp_pct"]
