@@ -33,6 +33,8 @@ def decile_shares(base: Base) -> pd.DataFrame:
         "payroll_tax": wage,
         "surtax": inc,
         "high_income_tax": (p.decile.values == 10) * inc,
+        # pay to relatives (family-care module): spread evenly over working-age adults, as CBO does (WP 2022-02, p. 15)
+        "family_pay": ((p.age.values >= 18) & (p.age.values <= 64)).astype(float),
     }
     out = {}
     for k, key in keys.items():

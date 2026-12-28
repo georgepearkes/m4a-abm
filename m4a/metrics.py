@@ -18,15 +18,19 @@ STREAMS = ("prov_clinical_labor", "prov_bir_staff", "prov_bir_vendors", "prov_ot
            "ins_labor", "ins_profit_other", "public_admin", "sp_admin", "wage_passthrough", "employer_retained")
 
 
-def provider_jobs(r: Result, services=PROVIDER_SERVICES) -> pd.DataFrame:
-    """Provider employment (clinical + BIR staff), policy vs baseline, thousands."""
+def provider_jobs(r: Result, services=PROVIDER_SERVICES, family: str = "aides") -> pd.DataFrame:
+    """Provider employment (clinical + BIR staff), policy vs baseline, thousands.
+    family: which workers of the family-care module count as home-care staff: 'none', 'aides' (hired aides) or 'all' (aides and
+    relatives paid for care they already gave). No effect when the module is off."""
+    extra = {"none": 0.0, "aides": r.q.fc_aide_k, "all": r.q.fc_aide_k + r.q.fc_kin_k}[family]
     rows = []
     for s in services:
         x = r.services[s]
         clin0 = x.clin_jobs_k / x.n
         bir0 = (x.bir_jobs_k / x.beta).fillna(0)
-        rows.append(pd.DataFrame({"service": s, "t": x.index, "jobs": x.clin_jobs_k + x.bir_jobs_k,
-                                  "jobs0": clin0 + bir0, "clin": x.clin_jobs_k, "clin0": clin0,
+        clin = x.clin_jobs_k + (extra if s == "other_hpc" else 0.0)
+        rows.append(pd.DataFrame({"service": s, "t": x.index, "jobs": clin + x.bir_jobs_k,
+                                  "jobs0": clin0 + bir0, "clin": clin, "clin0": clin0,
                                   "bir": x.bir_jobs_k, "bir0": bir0}))
     return pd.concat(rows, ignore_index=True)
 
@@ -53,6 +57,9 @@ def jobs_table(r: Result, t: int | None = None) -> pd.DataFrame:
         dict(group="pharma manufacturing", kind="other", baseline=row.pharma_jobs0_k, policy=row.pharma_jobs_k),
         dict(group="displaced, not yet re-employed", kind="memo", baseline=0.0, policy=row.displaced_unemployed_k),
     ]
+    if r.cfg.family.enabled:
+        out += [dict(group="hired aides, family-care module (in LTC/home providers)", kind="memo", baseline=0.0, policy=row.fc_aide_k),
+                dict(group="relatives now paid, family-care module (not in LTC/home)", kind="memo", baseline=0.0, policy=row.fc_kin_k)]
     df = pd.DataFrame(out)
     df["delta"] = df.policy - df.baseline
     df["pct"] = 100 * df.delta / df.baseline.replace(0, np.nan)
@@ -63,15 +70,17 @@ def gross_flows(r: Result) -> pd.DataFrame:
     """Per-year gross and net reallocation of income streams ($bn, annual rate averaged over the year)."""
     q = r.q
     cols = [f"stream_{k}" for k in STREAMS]
-    a = q.groupby("year")[cols + ["gdp"]].mean()
-    gross = a[cols].abs().sum(axis=1)
-    net = a[cols].sum(axis=1)
+    a = q.groupby("year")[cols + ["gdp", "fc_outlay"]].mean()
+    gross = a[cols].abs().sum(axis=1) + a.fc_outlay       # pay to aides, relatives and their administration (family-care module)
+    net = a[cols].sum(axis=1) + a.fc_outlay
     return pd.DataFrame({"gross_bn": gross, "net_bn": net, "gross_pct_gdp": 100 * gross / a.gdp,
                          "net_pct_gdp": 100 * net / a.gdp})
 
 
 def prior_test(r: Result, x_pct: float = 2.0, y_pct_gdp: float = 2.0) -> dict:
-    """Evaluate the prior in every quarter after enactment and at the horizon."""
+    """Evaluate the prior in every quarter after enactment and at the horizon.
+    With the family-care module on, its hired aides count as home-care staff, which can change the verdict; the *_no_aides results
+    leave them out, and provider_jobs_pct_end_with_relatives also counts relatives who are now paid."""
     pj = provider_jobs(r).groupby("t")[["jobs", "jobs0", "clin", "clin0"]].sum()
     d_prov = 100 * (pj.jobs / pj.jobs0 - 1)
     acute = provider_jobs(r, ACUTE).groupby("t")[["jobs", "jobs0"]].sum()
@@ -79,6 +88,14 @@ def prior_test(r: Result, x_pct: float = 2.0, y_pct_gdp: float = 2.0) -> dict:
     gf = gross_flows(r)
     last = r.q.index[-1]
     worst_prov = float(d_prov.loc[d_prov.abs().idxmax()])
+    extra = {}
+    if r.cfg.family.enabled:
+        for key, which in (("no_aides", "none"), ("with_relatives", "all")):
+            x = provider_jobs(r, family=which).groupby("t")[["jobs", "jobs0"]].sum()
+            x = 100 * (x.jobs / x.jobs0 - 1)
+            extra[f"provider_jobs_pct_end_{key}"] = float(x.loc[last])
+            if which == "none":
+                extra["prior_holds_no_aides"] = bool(x.abs().max() < x_pct and gf.gross_pct_gdp.max() > y_pct_gdp)
     return dict(
         provider_jobs_pct_end=float(d_prov.loc[last]), provider_jobs_pct_worst=worst_prov,
         provider_clinical_pct_end=float(100 * (pj.clin.loc[last] / pj.clin0.loc[last] - 1)),
@@ -88,7 +105,7 @@ def prior_test(r: Result, x_pct: float = 2.0, y_pct_gdp: float = 2.0) -> dict:
         part_a_small_provider_effect=bool(abs(worst_prov) < x_pct),
         part_b_large_disruption=bool(gf.gross_pct_gdp.max() > y_pct_gdp),
         prior_holds=bool(abs(worst_prov) < x_pct and gf.gross_pct_gdp.max() > y_pct_gdp),
-        x_pct=x_pct, y_pct_gdp=y_pct_gdp,
+        x_pct=x_pct, y_pct_gdp=y_pct_gdp, **extra,
     )
 
 

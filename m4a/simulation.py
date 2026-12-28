@@ -107,6 +107,7 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
     mres = {}
     hazard_mult = 1.0
     fam = FamilyCare(cfg.family, pol.enabled and pol.ltc, pol.sp_admin_share)
+    hh_fam = Households.build(base, cfg) if cfg.family.enabled else None      # relatives' pay, tracked apart (see step 10)
     emp = Employers(beh.passthrough, beh.passthrough_lag_q)
 
     # employment scaffolding (thousands, base year) and growth
@@ -320,13 +321,12 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
         fc = dict(FC_ZERO)
         if cfg.family.enabled and pol.enabled and macro is None:
             raise ValueError("the family-care module needs a macro block")
-        if macro is not None:      # last quarter's hours; the care wage follows baseline pay
+        if macro is not None:      # last quarter's hours; hourly rates follow baseline pay and the single payer's home-care rate
             i_hc = blk.names.index("other_hpc")
             fc = fam.step(y0 + t / 4, cov.q["other_hpc"], macro.s.hours,
                           cfg.macro.emp0_k * (1 + cfg.macro.baseline_lf_growth) ** ((y0 - base.year) + t / 4),
-                          comp_index(base, cfg, y) * comp_index(base, cfg, base.year + 1) ** (base.year - 2024),
-                          already_budgeted=max(0.0, float(blk.d[i_hc] - blk.v[i_hc])) * float(rev0[i_hc])
-                          * (1 + pol.sp_admin_share))
+                          comp_index(base, cfg, y) * comp_index(base, cfg, base.year + 1) ** (base.year - 2024) * float(rates[i_hc]),
+                          unmet=max(0.0, float(blk.d[i_hc] - blk.v[i_hc])) * float(rev0[i_hc] * rates[i_hc]))
         temp = finance(cfg, wa + tf + fc["new_taxable"])
         taxes = {k: tax_rate[k] * gdp * f_tax + temp[k] for k in tax_rate}
         fed_exist = sum(take[k] for k in FEDERAL_SPONSORS)
@@ -348,6 +348,10 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
             "high_income_tax": -taxes["high_income"],
         }
         hres_h = hh.step(hh_pools)
+        hh_disp, hh_cons = hres_h["d_disposable"], hres_h["d_consumption"]
+        if hh_fam is not None:      # reported for households, but not added to d_cons: the macro block already counts this pay as demand
+            x = hh_fam.step({"family_pay": fc["kin_pay"] * (1 - cfg.macro.avg_tax_labor)})
+            hh_disp, hh_cons = hh_disp + x["d_disposable"], hh_cons + x["d_consumption"]
 
         # national health expenditure and income streams
         netcost0 = L["intermediary_netcost"][0]
@@ -413,7 +417,7 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
                    fed_existing=fed_exist, state_moe=moe, taxes=sum(taxes.values()), passthrough_offset=offset,
                    payroll_tax_base_loss=base_loss,
                    deficit=deficit, employer_saved=emp_saved, wage_passthrough=W, employer_retained=retained,
-                   hh_d_disposable=float(hres_h["d_disposable"].sum()), hh_d_consumption=float(hres_h["d_consumption"].sum()),
+                   hh_d_disposable=float(hh_disp.sum()), hh_d_consumption=float(hh_cons.sum()),
                    clin_jobs_k=float(clin_jobs.sum()), clin_jobs0_k=float((E_clin * g_emp).sum()),
                    bir_jobs_k=float(bir_jobs.sum()), bir_jobs0_k=float((E_bir * g_emp).sum()),
                    vendor_jobs_k=float(vend_jobs.sum()), vendor_jobs0_k=float((E_vend * g_emp).sum()),
@@ -432,8 +436,8 @@ def run(cfg: Config, base: Base | None = None, macro_paths: pd.DataFrame | None 
                                    p=blk.p[i], n=blk.n[i], omega=blk.omega[i], beta=blk.beta[i], pi=blk.pi[i],
                                    margin=blk.margin[i], vac=vac[i], rev=R[i] * rev0[i], rev0=rev0[i],
                                    clin_jobs_k=clin_jobs[i], bir_jobs_k=bir_jobs[i]))
-        dec_rec.append(pd.DataFrame({"t": t, "decile": range(1, 11), "d_disposable": hres_h["d_disposable"],
-                                     "d_consumption": hres_h["d_consumption"]}))
+        dec_rec.append(pd.DataFrame({"t": t, "decile": range(1, 11), "d_disposable": hh_disp,
+                                     "d_consumption": hh_cons}))
 
     q = pd.DataFrame(rec).set_index("t")
     services = {s: pd.DataFrame(v).set_index("t") for s, v in svc_rec.items()}

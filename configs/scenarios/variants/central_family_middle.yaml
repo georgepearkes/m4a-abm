@@ -1,0 +1,6 @@
+# Central design with the family-care module, middle preset: the module's default settings.
+# Sources and labels for each setting are in m4a/family_care.py; a test keeps this file equal to preset().
+extends: default.yaml
+name: central_family_middle
+family:
+  enabled: true

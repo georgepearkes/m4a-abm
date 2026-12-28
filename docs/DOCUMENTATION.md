@@ -110,11 +110,35 @@ Behavioral, macro and structural parameters are in `BehaviorConfig`, `MacroConfi
 
 ### Scenario presets (`configs/scenarios/`)
 - **Presets:** `sanders_s1129`, `jayapal_global_budget`, `optimistic_peri`, `skeptic_mercatus`.
-- **Variants** (`variants/`): financing (`fin_payroll`, `fin_progressive`, `fin_deficit`); design (`central_global_budget`, `central_transition_fund`, `central_rate_rule`, `central_no_ltc`, `central_cost_sharing`).
+- **Variants** (`variants/`): financing (`fin_payroll`, `fin_progressive`, `fin_deficit`); design (`central_global_budget`, `central_transition_fund`, `central_rate_rule`, `central_no_ltc`, `central_cost_sharing`); family care (`central_family_low`, `central_family_middle`, `central_family_high`; see below).
 - **CBO benchmarks** (`cbo/`): CBO 2020 options 1–5, as validation benchmarks.
 - **Writing your own:** start the YAML with `extends: default.yaml` and set only what differs. Unknown keys raise an error.
 
 The bill mappings are stylized: see each YAML's header. The public option is not modeled.
+
+### Optional: family care (`m4a/family_care.py`, `family.*`; off by default)
+Adds unpaid childcare and elder care. With it off, results do not change.
+- **Childcare:** when women aged 50–66 work less, some daughters with a child under 13 work more.
+- **Elder care** (only if `ltc` is on): some people with only unpaid care switch to paid care. Some relatives are paid for that care; hired aides do the rest, and some of the relatives they replace take jobs.
+- **Demand is counted once.** The base model already raises home-care demand (`structure.ltc_demand_uplift`) and leaves part of it undelivered. The module can only deliver that undelivered part. In the middle and high presets the cap binds, so `switch_share` has almost no effect there. Raise `ltc_demand_uplift` to study a larger switch.
+- **Aides.** The base model leaves this care undelivered because staff are short. The module assumes aides can be hired to deliver it, as CBO does. `kin_paid: 1.0` is the case where they cannot and relatives do all of it.
+- **Financing.** Tax rates are fixed on a projection that delivers all home-care demand, so by default the module raises no new taxes and its cost adds to the deficit. `tax_full_cost: true` finances the whole cost at the policy's normal mix. Read the GDP gain both ways.
+- **Time.** `compare(off, on)` reports GDP plus the value of freed time for both runs, valued the same way.
+- **Provider jobs.** Hired aides count as home-care staff in the prior test, which can change its verdict. `provider_jobs_pct_end_no_aides` and `prior_holds_no_aides` leave them out.
+- **Monte Carlo.** With the module on, its settings are drawn over `RANGES` from a separate random stream, so every other parameter keeps the draw it has with the module off.
+- **Limits.** Many settings are `[assumed]`; `family_care.py` gives the basis for each. Health, financial protection and waiting are left out, and the module charges no cost sharing. In FRB/US, hired aides' pay enters as a transfer with nothing taken out for the jobs they left. Two rough offsets lower the 2036 middle-preset GDP gain from 0.23 to 0.21 and 0.18 points.
+
+2036, central case:
+
+| | Off | Low | Middle | High |
+|---|---|---|---|---|
+| GDP, internal block | −1.85% | −1.78% | −1.67% | −1.45% |
+| – full cost taxed | | −1.82% | −1.76% | −1.53% |
+| GDP, FRB/US (Fed data of 2026-11-04) | −2.30% | −2.22% | −2.07% | −1.76% |
+| – full cost taxed | | −2.27% | −2.21% | −1.88% |
+| Deficit before macro feedback, % of GDP | 0.89 | 0.99 | 1.13 | 1.13 |
+| – full cost taxed | | 0.91 | 0.94 | 0.94 |
+| Provider jobs, hired aides counted | −2.8% | −2.0% | +0.8% | +1.5% |
 
 ---
 
@@ -124,6 +148,7 @@ The bill mappings are stylized: see each YAML's header. The public option is not
 - **Part A:** provider employment stays within **±2%** of baseline in *every* quarter after enactment. Provider employment is NAICS 621–623 plus home care, including in-house billing staff.
 - **Part B:** gross reallocation of income streams exceeds **2% of GDP** in its peak year. Gross reallocation is Σ|Δ stream| over clinical labor, billing staff, vendors, other purchases, provider margins, insurer labor and profit, public and single-payer admin, wage pass-through and employer retained savings.
 - The prior holds when both parts pass.
+- **With the family-care module on,** hired aides count as provider staff; read the `no_aides` results beside the headline (section 3).
 - **Clinical-only reading.** `provider_clinical_pct_end` excludes billing staff. A smaller billing cut flatters the provider total, so check this number too.
 
 ### Files
@@ -189,7 +214,7 @@ FRB/US unemployment feeds back into ABM re-employment, over two passes. The heal
 
 ## 7. Extending and testing
 
-- **Tests:** `python -m pytest tests -q` runs 57 tests covering:
+- **Tests:** `python -m pytest tests -q` runs 92 tests covering:
   - the FRB/US updater (old data kept, bad downloads rejected);
   - the accounting fixes from the pre-publication review, and inputs against the literature file and CMS;
   - config strictness;
@@ -198,6 +223,7 @@ FRB/US unemployment feeds back into ABM re-employment, over two passes. The heal
   - macro zero-shock;
   - common random numbers;
   - FRB/US zero shock and sign;
-  - presets, global budget, transition fund, grid and tornado plumbing.
+  - presets, global budget, transition fund, grid and tornado plumbing;
+  - the family-care module: inert when off, hand calculations, demand counted once, financing, time valued alike, job metrics.
 - **New policy knob:** add a field to `PolicyConfig`, use it in `simulation.run` (and in `static.score_full` if it changes the static score), add a test, and optionally add it to `POLICY_TORNADO` in `m4a/scenarios.py`.
 - **New MC parameter:** add it to `DEFAULT_UNCERTAIN` in `m4a/montecarlo.py` as (low, mode, high).

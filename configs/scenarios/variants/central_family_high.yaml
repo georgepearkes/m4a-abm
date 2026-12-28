@@ -1,0 +1,16 @@
+# Central design with the family-care module, high preset: most real work returning, highest value placed on time.
+# Sources and labels for each setting are in m4a/family_care.py; a test keeps this file equal to preset().
+extends: default.yaml
+name: central_family_high
+family:
+  enabled: true
+  older_women_share: 0.33
+  has_daughter_young_child: 0.36
+  spill: 0.63
+  switch_share: 0.75
+  kin_paid: 0.15
+  reentry_per_user: 0.35
+  reentry_productivity: 0.95
+  time_value: 1.0
+  relief_value: 1.0
+  relative_surplus: 0.75
