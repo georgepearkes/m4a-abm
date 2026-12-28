@@ -273,19 +273,24 @@ def test_compare_values_time_the_same_way(sim):
     assert c.off.time_adjusted == pytest.approx(c.off.gdp + c.off.time_of_leavers)
 
 
-def test_prior_test_counts_hired_aides(sim):
+def test_prior_test_leaves_out_hired_aides(sim):
     off, on = sim(), sim(preset("middle"))
     a, b, q = prior_test(off), prior_test(on), on.q.iloc[-1]
     assert not any("aides" in k or "relatives" in k for k in a)             # nothing new with the module off
     jobs0 = jobs_table(off).query("kind == 'provider' and not group.str.startswith('  ')").baseline.sum()
-    assert b["provider_jobs_pct_end_no_aides"] == pytest.approx(a["provider_jobs_pct_end"])
-    assert b["provider_jobs_pct_end"] == pytest.approx(a["provider_jobs_pct_end"] + 100 * q.fc_aide_k / jobs0)
-    assert b["provider_jobs_pct_end_with_relatives"] == pytest.approx(b["provider_jobs_pct_end"] + 100 * q.fc_kin_k / jobs0)
+    for k in ("provider_jobs_pct_end", "provider_jobs_pct_worst", "provider_clinical_pct_end"):              # headline: no aides
+        assert b[k] == pytest.approx(a[k])
+    assert b["provider_jobs_pct_end_with_aides"] == pytest.approx(a["provider_jobs_pct_end"] + 100 * q.fc_aide_k / jobs0)
+    assert b["provider_jobs_pct_end_with_relatives"] == pytest.approx(b["provider_jobs_pct_end_with_aides"] + 100 * q.fc_kin_k / jobs0)
+    clin0 = jobs_table(off).query("group == '  of which clinical'").baseline.sum()
+    assert b["provider_clinical_pct_end_with_aides"] == pytest.approx(a["provider_clinical_pct_end"] + 100 * q.fc_aide_k / clin0)
     assert b["acute_jobs_pct_end"] == a["acute_jobs_pct_end"]
-    assert b["prior_holds_no_aides"] == a["prior_holds"] and b["prior_holds"] != a["prior_holds"]     # hired aides change the verdict
+    assert b["prior_holds"] == a["prior_holds"] and b["prior_holds_with_aides"] != a["prior_holds"]   # counting aides changes the verdict
     by_group = lambda r: jobs_table(r).query("kind != 'memo' and not group.str.startswith('  ')").set_index("group").policy
     d = by_group(on) - by_group(off)
-    assert d["LTC/home providers"] == pytest.approx(q.fc_aide_k) and d["acute providers"] == 0
+    assert d["LTC/home providers"] == pytest.approx(0) and d["acute providers"] == 0
+    memo = jobs_table(on).set_index("group").policy
+    assert memo["hired aides, family-care module (not in LTC/home)"] == q.fc_aide_k
     np.testing.assert_allclose(gross_flows(on).gross_bn - gross_flows(off).gross_bn, on.q.groupby("year").fc_outlay.mean(), atol=1e-6)
 
 
@@ -329,8 +334,9 @@ def test_cap_follows_the_home_care_rate(sim):
 def test_monte_carlo_summary_keeps_both_verdicts(sim):
     from m4a.montecarlo import summarize_run
     off, on = summarize_run(sim()), summarize_run(sim(preset("middle")))
-    assert set(on) - set(off) == {"prior_holds_no_aides", "provider_jobs_pct_end_no_aides", "provider_jobs_pct_end_with_relatives"}
-    assert set(off) <= set(on) and on["prior_holds_no_aides"] == off["prior_holds"]
+    assert set(on) - set(off) == {"prior_holds_with_aides", "provider_jobs_pct_end_with_aides", "provider_clinical_pct_end_with_aides",
+                                  "provider_jobs_pct_end_with_relatives"}
+    assert set(off) <= set(on) and on["prior_holds"] == off["prior_holds"]
 
 
 def test_monte_carlo_draws(sim):
